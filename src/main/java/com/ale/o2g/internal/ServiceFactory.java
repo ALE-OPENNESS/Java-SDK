@@ -27,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import javax.net.ssl.SSLContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -107,17 +109,23 @@ public class ServiceFactory {
 	private String apiVersion;
 	private AccessMode accessMode;
 	private ExecutorService executorService;
+	private final SSLContext sslContext;
 
-	public ServiceFactory(String apiVersion) throws O2GException {
+	public ServiceFactory(String apiVersion, SSLContext sslContext) throws O2GException {
 		this.apiVersion = apiVersion;
+		this.sslContext = sslContext;
 
 		try {
 		    executorService = Executors.newCachedThreadPool();
-		    httpClientWrapper = HttpClientBuilder.getInstance().build(executorService);
+		    httpClientWrapper = HttpClientBuilder.getInstance().build(executorService, sslContext);
 		}
 		catch (Exception e) {
 			throw new O2GException(e);
 		}
+	}
+
+	public SSLContext getSslContext() {
+		return sslContext;
 	}
 
 	public String getApiVersion() {

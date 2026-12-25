@@ -341,7 +341,7 @@ public class SessionImpl implements Session {
                         chunkUri = URI.create(subscriptionResult.getPublicPollingUrl());
                     }
                     chunkEventing = new EventSubscriptionManager(chunkUri,
-                            subscription.getListeners(), sessionMonitoringHandler);
+                            serviceFactory.getSslContext(), subscription.getListeners(), sessionMonitoringHandler);
                 }
 
                 chunkEventing.start();

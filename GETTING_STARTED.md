@@ -327,24 +327,15 @@ Session session = endPoint.openSession(
 - Make sure the O2G server is reachable from your computer (try opening the
   address in a browser)
 - If the server uses a self-signed SSL certificate, you may need to disable
-  certificate verification for testing. Add the following JVM argument when
-  running your program:
+  certificate verification for testing. Pass `TlsOptions` when connecting:
 
-  With Maven:
-
-```bash
-  mvn compile exec:java -Dexec.mainClass="com.mycompany.App" -Do2g.disable.ssl=true
+```java
+  ServiceEndPoint endPoint = O2G.connect(servers,
+      TlsOptions.newBuilder().allowSelfSigned().build());
 ```
 
-  With Gradle, add this to your `app/build.gradle`:
-
-```groovy
-  run {
-      jvmArgs '-Do2g.disable.ssl=true'
-  }
-```
-
-  Remove this option in production.
+  Remove this option in production, and use `caFile` instead if the certificate
+  comes from a private authority.
 
 **`Could not resolve dependency`**
 - Make sure you have an internet connection

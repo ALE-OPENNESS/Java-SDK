@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.ale.o2g.Session;
 import com.ale.o2g.SessionMonitoringPolicy;
+import com.ale.o2g.types.Host;
 
 public class DefaultSessionMonitoringPolicy implements SessionMonitoringPolicy {
 
@@ -38,12 +39,22 @@ public class DefaultSessionMonitoringPolicy implements SessionMonitoringPolicy {
 
     @Override
     public void onSessionLost(String reason) {
-        logger.warn("Session lost: {}. SDK is recovering...", reason);
+        if (CREDENTIALS_REJECTED.equals(reason)) {
+            logger.error("Session lost: {}. Recovery is aborted.", reason);
+        }
+        else {
+            logger.warn("Session lost: {}. SDK is recovering...", reason);
+        }
     }
 
     @Override
     public void onSessionRecovered() {
         logger.info("Session successfully recovered.");
+    }
+
+    @Override
+    public void onServerSwitched(Host from, Host to) {
+        logger.warn("SDK has switched to the secondary O2G server.");
     }
 
     @Override

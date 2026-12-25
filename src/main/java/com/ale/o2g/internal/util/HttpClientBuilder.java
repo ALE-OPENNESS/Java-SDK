@@ -74,6 +74,8 @@ public class HttpClientBuilder {
 	}
 	
 	
+	static final String DISABLE_SSL = "o2g.disable.ssl";
+
 	private static HttpClientBuilder instance = null;
 
 	public static HttpClientBuilder getInstance() {
@@ -84,7 +86,7 @@ public class HttpClientBuilder {
 		return instance;
 	}
 
-	private TrustManager[] getPermissiveTrustManager() {
+	static TrustManager[] getPermissiveTrustManager() {
 		return new TrustManager[] {
 				new X509ExtendedTrustManager() {
 					public java.security.cert.X509Certificate[] getAcceptedIssuers() {
@@ -125,6 +127,23 @@ public class HttpClientBuilder {
         return this.build(null);
     }
 
+    /**
+     * @param sslContext the SSL context built from the TLS options, or {@code null} for the default one
+     */
+    public HttpClientWrapper build(ExecutorService executorService, SSLContext sslContext) throws Exception {
+
+        if (sslContext == null) {
+            return this.build(executorService);
+        }
+
+        // The options given by the application prevail over the o2g.disable.ssl property
+        return new DefaultHttpClientWrapper(HttpClient.newBuilder()
+                .cookieHandler(new CookieManager())
+                .executor(executorService)
+                .sslContext(sslContext)
+                .build());
+    }
+
     public HttpClientWrapper build(ExecutorService executorService) throws Exception {
 
 		Builder builder = HttpClient.newBuilder().cookieHandler(new CookieManager());
@@ -133,7 +152,7 @@ public class HttpClientBuilder {
 		    builder.executor(executorService);
 		}
 
-		if (System.getProperty("o2g.disable.ssl") != null) {
+		if (System.getProperty(DISABLE_SSL) != null) {
 
 			// Initialize SSL
 			SSLContext sc = SSLContext.getInstance("TLSv1.2");

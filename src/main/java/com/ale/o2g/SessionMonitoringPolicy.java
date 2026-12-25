@@ -20,11 +20,20 @@ package com.ale.o2g;
 
 import java.util.concurrent.TimeUnit;
 
+import com.ale.o2g.types.Host;
+
 /**
  * The SessionMonitoringPolicy allows to get notifications on abnormal
  * situations, and to customize the behavior to establish a defense mechanism.
  */
 public interface SessionMonitoringPolicy {
+
+    /**
+     * The reason given to {@link #onSessionLost(String)} when the O2G server refuses
+     * the login or the password during a recovery.
+     *
+     */
+    String CREDENTIALS_REJECTED = "credentials-rejected";
 
     /**
      * Represents a defensive behavior to be applied when an abnormal situation occurs.
@@ -158,6 +167,11 @@ public interface SessionMonitoringPolicy {
      *
      * <p>Default: retry after 5 seconds.
      *
+     * <p>This method is not called when the O2G server refuses the login or the
+     * password: the SDK does not retry, and
+     * {@link ServiceEndPoint#openSession(com.ale.o2g.types.Credential, String) openSession}
+     * throws an {@link O2GCredentialsRejectedException}.
+     *
      * @param e the exception raised
      * @return the behavior in reaction to the failure
      */
@@ -169,6 +183,11 @@ public interface SessionMonitoringPolicy {
      *
      * <p>Use this notification to update your UI — for example show a
      * "reconnecting" indicator.
+     *
+     * <p>If the O2G server refuses the login or the password during the recovery,
+     * this method is called again with the {@link #CREDENTIALS_REJECTED} reason. The
+     * recovery is then aborted: close the session and open a new one with valid
+     * credentials.
      *
      * @param reason a short description of why the session was lost
      */
@@ -184,6 +203,22 @@ public interface SessionMonitoringPolicy {
      * <p>Use this notification to resume application activity or re-sync state.
      */
     void onSessionRecovered();
+
+    /**
+     * Called when the SDK switches from the primary to the secondary O2G server.
+     * This only happens when geographic HA is configured. The SDK never switches
+     * back to the primary server.
+     *
+     * <p>The secondary server is not connected yet:
+     * {@link #onSessionRecovered()} is called once a lost session is recovered on it.
+     *
+     * <p>The default implementation does nothing.
+     *
+     * @param from the primary server
+     * @param to   the secondary server
+     */
+    default void onServerSwitched(Host from, Host to) {
+    }
     
     /**
      * This method is called by the chunk listening thread when an exception is

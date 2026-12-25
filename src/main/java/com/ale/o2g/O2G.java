@@ -20,8 +20,10 @@
 package com.ale.o2g;
 
 import com.ale.o2g.internal.ServiceEndPointImpl;
+import com.ale.o2g.internal.util.SslContextFactory;
 import com.ale.o2g.types.Host;
 import com.ale.o2g.types.O2GServers;
+import com.ale.o2g.types.TlsOptions;
 
 /**
  * {@code O2G} is the basic class to bootstrap the SDK and create a
@@ -61,7 +63,26 @@ public final class O2G {
      * @see O2GServers
      */
     public static ServiceEndPoint connect(O2GServers servers) {
-        return new ServiceEndPointImpl(servers, ApiVersion);
+        return connect(servers, null);
+    }
+
+    /**
+     * Attempts to establish a connection using the specified server configuration
+     * and the specified TLS options.
+     *
+     * @param servers    the O2G servers configuration, built with
+     *                   {@link O2GServers#newBuilder()}
+     * @param tlsOptions the TLS options, built with {@link TlsOptions#newBuilder()},
+     *                   or {@code null} to use the default ones
+     * @return the service endpoint
+     * @throws IllegalStateException if the TLS validation is disabled by a system
+     *                               property and
+     *                               {@link TlsOptions.Builder#rejectInsecureEnvironment()}
+     *                               has been requested
+     * @see #connect(O2GServers)
+     */
+    public static ServiceEndPoint connect(O2GServers servers, TlsOptions tlsOptions) {
+        return new ServiceEndPointImpl(servers, ApiVersion, SslContextFactory.create(tlsOptions));
     }
 
     /**

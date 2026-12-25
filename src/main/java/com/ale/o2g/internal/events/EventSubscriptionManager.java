@@ -23,6 +23,8 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.Semaphore;
 
+import javax.net.ssl.SSLContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -43,7 +45,7 @@ public class EventSubscriptionManager {
     private ChunkEventListener chunkEventListener = null;
     private EventDispatcher o2gEventDispatcher = null;
 
-    public EventSubscriptionManager(URI chunkUri, EventListenersMap listeners, SessionMonitoringHandler sessionMonitoringHandler) throws Exception {
+    public EventSubscriptionManager(URI chunkUri, SSLContext sslContext, EventListenersMap listeners, SessionMonitoringHandler sessionMonitoringHandler) throws Exception {
 
     	// Create the queue
     	BlockingQueue<O2GEventDescriptor> eventQueue = new ArrayBlockingQueue<O2GEventDescriptor>(1000);
@@ -53,7 +55,7 @@ public class EventSubscriptionManager {
     	EventProcessorImpl eventProcessor = new EventProcessorImpl(eventQueue, signalReady);
 
     	// Create the chunk listener associated to the processor
-    	chunkEventListener = new ChunkEventListener(chunkUri, eventProcessor, sessionMonitoringHandler);        
+    	chunkEventListener = new ChunkEventListener(chunkUri, sslContext, eventProcessor, sessionMonitoringHandler);        
 
     	// Create the dispatcher
         o2gEventDispatcher = new EventDispatcher(eventQueue, listeners, sessionMonitoringHandler);        

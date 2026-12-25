@@ -36,6 +36,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import javax.net.ssl.SSLContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -65,14 +67,14 @@ public class ChunkEventListener extends AbstractLoopingThread {
     private InputStream currentEventStream = null;
     private EventProcessor eventProcessor;
 
-    public ChunkEventListener(URI uri, EventProcessor eventProcessor,
+    public ChunkEventListener(URI uri, SSLContext sslContext, EventProcessor eventProcessor,
             SessionMonitoringHandler sessionMonitoringHandler) throws Exception {
         super("ChunkEventListener");
 
         this.uri = uri;
         this.eventProcessor = eventProcessor;
         this.sessionMonitoringHandler = sessionMonitoringHandler;
-        httpClient = HttpClientBuilder.getInstance().build(executorService);
+        httpClient = HttpClientBuilder.getInstance().build(executorService, sslContext);
     }
 
     /**

@@ -26,6 +26,7 @@ import java.util.Base64;
 import java.util.concurrent.CompletableFuture;
 
 import com.ale.o2g.O2GAuthenticationException;
+import com.ale.o2g.O2GCredentialsRejectedException;
 import com.ale.o2g.internal.services.IAuthentication;
 import com.ale.o2g.internal.types.AuthenticateResult;
 import com.ale.o2g.internal.util.HttpClientWrapper;
@@ -53,12 +54,19 @@ public class AuthenticationRest extends AbstractRESTService implements IAuthenti
 		CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
 		
 		try {
-			if (isSucceeded(response.get().statusCode())) {
+			int statusCode = response.get().statusCode();
+			if (isSucceeded(statusCode)) {
 				return gson.fromJson(response.get().body(), AuthenticateResult.class);
+			}
+			else if ((statusCode == 401) || (statusCode == 403)) {
+				throw new O2GCredentialsRejectedException(statusCode);
 			}
 			else {
 				throw new O2GAuthenticationException();
 			}
+		}
+		catch (O2GCredentialsRejectedException e) {
+			throw e;
 		}
 		catch (Exception e) {
 			throw new O2GAuthenticationException(e);

@@ -22,10 +22,13 @@ package com.ale.o2g.internal;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import javax.net.ssl.SSLContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.ale.o2g.O2GAuthenticationException;
+import com.ale.o2g.O2GCredentialsRejectedException;
 import com.ale.o2g.ServiceEndPoint;
 import com.ale.o2g.Session;
 import com.ale.o2g.SessionMonitoringPolicy;
@@ -57,7 +60,8 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
     // Server configuration
     private final O2GServers servers;
     private final String apiVersion;
-    private Host currentHost;
+    private final SSLContext sslContext;
+    private volatile Host currentHost;
     private boolean usingSecondary = false;
 
     // Monitoring policy
@@ -86,9 +90,10 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
         }
     }
 
-    public ServiceEndPointImpl(O2GServers servers, String apiVersion) {
+    public ServiceEndPointImpl(O2GServers servers, String apiVersion, SSLContext sslContext) {
         this.servers = servers;
         this.apiVersion = apiVersion;
+        this.sslContext = sslContext;
         this.currentHost = servers.getPrimaryHost();
     }
 
@@ -119,6 +124,10 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
                 doOpenSession(context);
                 return context.session;
             } 
+            catch (O2GCredentialsRejectedException e) {
+                logger.error("Initial connection aborted: credentials rejected.");
+                throw e;
+            }
             catch (Exception e) {
                 checkFailover();
 
@@ -212,6 +221,12 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
                     logger.info("Recovery successful.");
                     sessionMonitoringPolicy.onSessionRecovered();
 
+                } catch (O2GCredentialsRejectedException e) {
+                    // The recovery flag is kept: no other attempt with these credentials
+                    logger.error("Recovery aborted: credentials rejected.");
+                    sessionMonitoringPolicy.onSessionLost(SessionMonitoringPolicy.CREDENTIALS_REJECTED);
+                    return;
+
                 } catch (Exception e) {
                     logger.error("Recovery attempt {} failed: {}",
                             attempt + 1, e.getMessage());
@@ -233,11 +248,22 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
      */
     private void checkFailover() {
         if (!servers.hasSecondary()) return;
-        if (usingSecondary) return;  // already on secondary — stay there permanently
 
-        logger.warn("Primary server unreachable. Switching to secondary permanently.");
-        currentHost = servers.getSecondaryHost();
-        usingSecondary = true;
+        synchronized (this) {
+            if (usingSecondary) return;  // already on secondary — stay there permanently
+
+            logger.warn("Primary server unreachable. Switching to secondary permanently.");
+            currentHost = servers.getSecondaryHost();
+            usingSecondary = true;
+        }
+
+        try {
+            sessionMonitoringPolicy.onServerSwitched(servers.getPrimaryHost(), servers.getSecondaryHost());
+        }
+        catch (RuntimeException e) {
+            // The connection must go on
+            logger.error("Exception raised by onServerSwitched", e);
+        }
     }
 
     // ── Internal session open ─────────────────────────────────────────────────
@@ -259,7 +285,7 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
         }
 
         // Bootstrap on current host
-        ServiceFactory serviceFactory = new ServiceFactory(apiVersion);
+        ServiceFactory serviceFactory = new ServiceFactory(apiVersion, sslContext);
         serviceFactory.bootstrap(currentHost);
 
         // Authenticate

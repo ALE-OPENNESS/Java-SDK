@@ -83,7 +83,9 @@ public interface ServiceEndPoint {
      *                          
      * @return the created {@link Session} object representing the opened session
      * @throws O2GAuthenticationException if authentication with the provided
-     *                                    {@link Credential} fails
+     *                                    {@link Credential} fails. It is an
+     *                                    {@link O2GCredentialsRejectedException} if the O2G
+     *                                    server has refused the login or the password
      */
     Session openSession(Credential credential, String applicationName, SupervisedAccount supervisedAccount) throws O2GAuthenticationException;
 
@@ -103,7 +105,9 @@ public interface ServiceEndPoint {
      *                        statistic purpose.
      * @return The created {@link Session Session} object.
      * @throws O2GAuthenticationException - When the authentication of the given
-     *                                    credential has failed.
+     *                                    credential has failed. It is an
+     *                                    {@link O2GCredentialsRejectedException} if the
+     *                                    O2G server has refused the login or the password.
      */
     Session openSession(Credential credential, String applicationName) throws O2GAuthenticationException;
 }

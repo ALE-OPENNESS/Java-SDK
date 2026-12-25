@@ -106,6 +106,46 @@ new Host("10.0.0.1", "93.12.1.1")
 
 The SDK tries the private address first, then falls back to the public address.
 
+## TLS Configuration
+
+By default, the certificate of the O2G server is validated with the trust store of
+the JVM. Pass a `TlsOptions` to `O2G.connect` to change this. The options apply to
+the REST requests and to the event channel, and only to the connections of the SDK.
+
+### Private certification authority
+
+```java
+ServiceEndPoint endPoint = O2G.connect(servers, TlsOptions.newBuilder()
+    .caFile(Path.of("/etc/ssl/certs/o2g-ca.pem"))
+    .build());
+```
+
+Use `ca(String)` if you have the PEM content instead of a file. These certificates
+replace the trust store of the JVM for the SDK.
+
+### Self-signed certificate (development only)
+
+```java
+ServiceEndPoint endPoint = O2G.connect(servers, TlsOptions.newBuilder()
+    .allowSelfSigned()
+    .build());
+```
+
+Any certificate is accepted and the host name is not checked. Never use this in
+production.
+
+### Strict mode
+
+```java
+ServiceEndPoint endPoint = O2G.connect(servers, TlsOptions.newBuilder()
+    .rejectInsecureEnvironment()
+    .build());
+```
+
+`O2G.connect` throws an `IllegalStateException` if the `o2g.disable.ssl` or
+`jdk.internal.httpclient.disableHostnameVerification` system property disables the
+validation. This can be combined with `caFile` or `ca`.
+
 ## Session Monitoring and Recovery
 
 The SDK automatically handles session failures and recovery. When the O2G
@@ -114,12 +154,20 @@ server crashes or becomes unreachable, the SDK:
 1. Detects the failure via the chunk stream or keep-alive
 2. Notifies the application via `onSessionLost`
 3. Retries the connection with exponential backoff
-4. Switches to the secondary server if geographic HA is configured
+4. Switches to the secondary server if geographic HA is configured, and notifies
+   the application via `onServerSwitched`
 5. Re-subscribes to events after recovery
 6. Notifies the application via `onSessionRecovered`
 
 The `Session` object and the services you have already retrieved from it remain
 valid after a recovery: there is no need to retrieve them again.
+
+If the O2G server refuses the login or the password (HTTP 401 or 403), the SDK does
+not retry:
+- when the session is opened, `openSession` throws an `O2GCredentialsRejectedException`
+- during a recovery, `onSessionLost` is called with the
+  `SessionMonitoringPolicy.CREDENTIALS_REJECTED` reason and the recovery stops. Close
+  the session and open a new one with valid credentials.
 
 ### Custom monitoring policy
 
@@ -139,6 +187,11 @@ public class MyMonitoringPolicy extends DefaultSessionMonitoringPolicy {
     public void onSessionRecovered() {
         System.out.println("Session recovered — back online.");
         // Resume application activity
+    }
+
+    @Override
+    public void onServerSwitched(Host from, Host to) {
+        System.out.println("Now using the secondary O2G server.");
     }
 
     @Override
@@ -167,6 +220,7 @@ Session session = endPoint.openSession(credential, "MyApplication");
 | Situation | Default behaviour |
 |---|---|
 | Initial connection fails | Retry after 5 seconds |
+| Login or password refused | Abort, no retry |
 | Chunk network error | Abort → trigger recovery |
 | Keep-alive network error | Abort → trigger recovery |
 | Keep-alive rejected by server | Trigger recovery |

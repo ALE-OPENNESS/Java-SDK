@@ -21,6 +21,7 @@ package com.ale.o2g.internal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -45,8 +46,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 import com.ale.o2g.O2G;
+import com.ale.o2g.O2GCredentialsRejectedException;
 import com.ale.o2g.ServiceEndPoint;
 import com.ale.o2g.Session;
+import com.ale.o2g.SessionMonitoringPolicy;
 import com.ale.o2g.Subscription;
 import com.ale.o2g.TelephonyService;
 import com.ale.o2g.events.routing.RoutingEventListener;
@@ -67,6 +70,7 @@ class SessionRecoveryTest {
 
         final List<String> requests = new CopyOnWriteArrayList<>();
         volatile boolean primaryAlive = true;
+        volatile int authStatus = 200;
         private int nbClients = 0;
 
         @Override
@@ -83,6 +87,9 @@ class SessionRecoveryTest {
 
                     if (host.equals("primary") && !primaryAlive) {
                         return CompletableFuture.completedFuture((HttpResponse<T>) response(503, ""));
+                    }
+                    if (path.equals("/auth") && authStatus != 200) {
+                        return CompletableFuture.completedFuture((HttpResponse<T>) response(authStatus, ""));
                     }
                     return CompletableFuture.completedFuture((HttpResponse<T>) response(200, body(host, path)));
                 }
@@ -140,10 +147,13 @@ class SessionRecoveryTest {
 
     private final Semaphore lost = new Semaphore(0);
     private final Semaphore recovered = new Semaphore(0);
+    private final List<String> lostReasons = new CopyOnWriteArrayList<>();
+    private final List<String> switches = new CopyOnWriteArrayList<>();
     private final List<Session> aliveSessions = new CopyOnWriteArrayList<>();
 
     private FakeServers servers;
     private Object realBuilder;
+    private ServiceEndPoint endPoint;
     private Session session;
 
     private static Field builderField() throws Exception {
@@ -158,14 +168,21 @@ class SessionRecoveryTest {
         realBuilder = builderField().get(null);
         builderField().set(null, servers);
 
-        ServiceEndPoint endPoint = O2G.connect(O2GServers.newBuilder()
+        endPoint = O2G.connect(O2GServers.newBuilder()
                 .primaryHost(new Host("primary"))
                 .secondaryHost(new Host("secondary"))
                 .build());
         endPoint.setSessionMonitoringPolicy(new DefaultSessionMonitoringPolicy() {
             @Override
             public void onSessionLost(String reason) {
+                lostReasons.add(reason);
                 lost.release();
+            }
+
+            @Override
+            public void onServerSwitched(Host from, Host to) {
+                switches.add(from.getPrivateAddress() + " " + to.getPrivateAddress());
+                throw new IllegalStateException("must not stop the recovery");
             }
 
             @Override
@@ -245,6 +262,46 @@ class SessionRecoveryTest {
         assertEquals(2, servers.count("POLL primary"));
         assertEquals(0, lost.availablePermits());
         assertEquals(1, servers.count("primary/auth"));
+    }
+
+    @Test
+    void testServerSwitchIsNotifiedOnce() throws Exception {
+
+        assertEquals(List.of(), switches);
+
+        loseSession();
+        assertTrue(recovered.tryAcquire(10, TimeUnit.SECONDS));
+
+        assertEquals(List.of("primary secondary"), switches);
+    }
+
+    @Test
+    void testRejectedCredentialsStopTheRecovery() throws Exception {
+
+        servers.authStatus = 401;
+        loseSession();
+        assertTrue(lost.tryAcquire(10, TimeUnit.SECONDS));
+
+        assertEquals(SessionMonitoringPolicy.CREDENTIALS_REJECTED, lostReasons.get(1));
+        assertFalse(recovered.tryAcquire(5, TimeUnit.SECONDS));
+        assertEquals(1, servers.count("secondary/auth"));
+    }
+
+    @Test
+    void testRejectedCredentialsStopTheConnection() {
+
+        for (int status : new int[] { 401, 403 }) {
+            servers.requests.clear();
+            servers.authStatus = status;
+
+            O2GCredentialsRejectedException e = assertThrows(O2GCredentialsRejectedException.class,
+                    () -> endPoint.openSession(new Credential("user", "bad"), "test"));
+            assertEquals(status, e.getHttpStatus());
+
+            // Neither retried nor sent to the secondary server
+            assertEquals(1, servers.count("/auth"));
+            assertEquals(List.of(), switches);
+        }
     }
 
     @Test
