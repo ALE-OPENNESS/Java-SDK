@@ -176,6 +176,19 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
     }
 
     @Override
+    public void rebind(HttpClientWrapper httpClient, URI uri) {
+        super.rebind(httpClient, uri);
+
+        // The request in progress is lost with the previous session, it will never complete
+        StatAsyncRequest lostRequest = currentAsyncRequest;
+        currentAsyncRequest = null;
+        if (lostRequest != null) {
+            lostRequest.getPromise().completeExceptionally(new O2GRuntimeException("Session lost while getting statistics"));
+        }
+        running.set(false);
+    }
+
+    @Override
     public Requester createRequester(String id, Language language, ZoneOffset timezone, String[] agents) {
     	
     	if (logger.isDebugEnabled()) {

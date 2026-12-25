@@ -39,7 +39,7 @@ public class O2GIncident {
     private boolean main;
     private String rack;
     private String board;
-    private String equipement;
+    private String equipment;
     private String termination;
 
     public Incident toIncident() {
@@ -64,7 +64,7 @@ public class O2GIncident {
                 main,
                 rack,
                 board,
-                equipement,
+                equipment,
                 termination) {};
     }
 }

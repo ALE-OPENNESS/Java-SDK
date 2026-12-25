@@ -60,25 +60,31 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
     private Host currentHost;
     private boolean usingSecondary = false;
 
-    // Current service factory — replaced on each recovery
-    private ServiceFactory serviceFactory;
-
     // Monitoring policy
     private SessionMonitoringPolicy sessionMonitoringPolicy = new DefaultSessionMonitoringPolicy();
 
-    // Stored credentials for recovery
-    private Credential credential;
-    private String applicationName;
-    private SupervisedAccount supervisedAccount;
+    // What is needed to recover a session
+    private static class SessionContext {
 
-    // Stored subscription for re-subscription after recovery
-    private Subscription subscription;
+        private final Credential credential;
+        private final String applicationName;
+        private final SupervisedAccount supervisedAccount;
 
-    // Current active session — replaced on each recovery
-    private volatile SessionImpl currentSession;
+        // Stored subscription for re-subscription after recovery
+        private volatile Subscription subscription;
 
-    // Guard against concurrent recovery attempts
-    private final AtomicBoolean recovering = new AtomicBoolean(false);
+        // The session given to the application — kept across recoveries
+        private volatile SessionImpl session;
+
+        // Guard against concurrent recovery attempts
+        private final AtomicBoolean recovering = new AtomicBoolean(false);
+
+        private SessionContext(Credential credential, String applicationName, SupervisedAccount supervisedAccount) {
+            this.credential = credential;
+            this.applicationName = applicationName;
+            this.supervisedAccount = supervisedAccount;
+        }
+    }
 
     public ServiceEndPointImpl(O2GServers servers, String apiVersion) {
         this.servers = servers;
@@ -104,16 +110,14 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
             SupervisedAccount supervisedAccount) throws O2GAuthenticationException {
 
         // Store credentials for recovery
-        this.credential = credential;
-        this.applicationName = applicationName;
-        this.supervisedAccount = supervisedAccount;
+        SessionContext context = new SessionContext(credential, applicationName, supervisedAccount);
 
         // Retry initial connection until server is reachable or policy aborts
         int attempt = 0;
         while (true) {
             try {
-                currentSession = doOpenSession();
-                return currentSession;
+                doOpenSession(context);
+                return context.session;
             } 
             catch (Exception e) {
                 checkFailover();
@@ -149,8 +153,13 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
      * or the chunk stream signals the session is definitively lost.
      * Runs recovery on a dedicated daemon thread.
      */
-    private void onSessionLost() {
-        if (!recovering.compareAndSet(false, true)) {
+    private void onSessionLost(SessionContext context) {
+        if (context.session.isClosed()) {
+            logger.debug("Session lost signal ignored — session is closed.");
+            return;
+        }
+
+        if (!context.recovering.compareAndSet(false, true)) {
             logger.debug("Session lost signal ignored — recovery already in progress.");
             return;
         }
@@ -174,14 +183,21 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
                     return;
                 }
 
+                if (context.session.isClosed()) {
+                    logger.info("Recovery stopped: session has been closed.");
+                    return;
+                }
+
                 try {
-                    SessionImpl session = doOpenSession();
-                    currentSession = session;
+                    if (!doOpenSession(context)) {
+                        logger.info("Recovery stopped: session has been closed.");
+                        return;
+                    }
 
                     // Re-subscribe if the application had subscribed
-                    if (subscription != null) {
+                    if (context.subscription != null) {
                         try {
-                            session.listenEvents(subscription);
+                            context.session.listenEvents(context.subscription);
                         } catch (Exception e) {
                             logger.error("Recovery: re-subscription failed: {}",
                                     e.getMessage());
@@ -192,7 +208,7 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
                     }
 
                     recovered = true;
-                    recovering.set(false);
+                    context.recovering.set(false);
                     logger.info("Recovery successful.");
                     sessionMonitoringPolicy.onSessionRecovered();
 
@@ -228,16 +244,22 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
 
     /**
      * Opens a new session on {@link #currentHost} using stored credentials.
-     * Wires the session lost callback and subscription callback.
+     * The first time, creates the session given to the application and wires the
+     * session lost callback and subscription callback. During a recovery, moves the
+     * existing session onto the new one.
+     *
+     * @return {@code false} if the application has closed the session during its recovery
      */
-    private SessionImpl doOpenSession() throws Exception {
+    private boolean doOpenSession(SessionContext context) throws Exception {
+
+        Credential credential = context.credential;
 
         if (logger.isTraceEnabled()) {
             logger.trace("doOpenSession -> bootstrap on {}", currentHost);
         }
 
         // Bootstrap on current host
-        serviceFactory = new ServiceFactory(apiVersion);
+        ServiceFactory serviceFactory = new ServiceFactory(apiVersion);
         serviceFactory.bootstrap(currentHost);
 
         // Authenticate
@@ -258,30 +280,43 @@ public class ServiceEndPointImpl implements ServiceEndPoint {
 
         // Open session
         if (logger.isTraceEnabled()) {
-            logger.trace("doOpenSession -> open session {}", applicationName);
+            logger.trace("doOpenSession -> open session {}", context.applicationName);
         }
 
         ISessions sessionsService = serviceFactory.getSessionsService();
-        SessionInfo sessionInfo = sessionsService.open(applicationName, supervisedAccount);
+        SessionInfo sessionInfo = sessionsService.open(context.applicationName, context.supervisedAccount);
         serviceFactory.setServices(sessionInfo);
 
         if (logger.isDebugEnabled()) {
             logger.debug("Session opened: TimeToLive = {}", sessionInfo.getTimeToLive());
         }
 
+        if (context.session != null) {
+            boolean renewed = context.session.renew(
+                    serviceFactory,
+                    sessionInfo,
+                    authenticateResult.getLoginName(),
+                    authenticateResult.isExpired());
+            if (!renewed) {
+                sessionsService.close();
+                serviceFactory.shutdown();
+            }
+            return renewed;
+        }
+
         // Create session with both callbacks:
         // - onSessionLost: signals ServiceEndPointImpl to start recovery
         // - onSubscriptionCallback: stores subscription for re-subscription after recovery
-        SessionImpl session = new SessionImpl(
+        context.session = new SessionImpl(
                 serviceFactory,
                 sessionInfo,
                 credential.getLogin(),
                 authenticateResult.getLoginName(),
                 authenticateResult.isExpired(),
                 sessionMonitoringPolicy,
-                this::onSessionLost,
-                sub -> this.subscription = sub);
+                () -> onSessionLost(context),
+                sub -> context.subscription = sub);
 
-        return session;
+        return true;
     }
 }

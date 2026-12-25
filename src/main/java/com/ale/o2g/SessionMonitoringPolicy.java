@@ -178,6 +178,9 @@ public interface SessionMonitoringPolicy {
      * Called when the session has been successfully recovered after a loss.
      * All services are available again.
      *
+     * <p>The {@link Session} object and the services already retrieved from it
+     * remain valid: there is no need to retrieve them again.
+     *
      * <p>Use this notification to resume application activity or re-sync state.
      */
     void onSessionRecovered();

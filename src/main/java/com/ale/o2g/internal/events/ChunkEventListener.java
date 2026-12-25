@@ -58,6 +58,7 @@ public class ChunkEventListener extends AbstractLoopingThread {
     private URI uri;
     private SessionMonitoringHandler sessionMonitoringHandler;
     private boolean chunkEstablished = false;
+    private volatile boolean stopped = false;
     private InputStream currentEventStream = null;
     private EventProcessor eventProcessor;
 
@@ -100,6 +101,11 @@ public class ChunkEventListener extends AbstractLoopingThread {
     @Override
     protected boolean run() throws InterruptedException {
 
+        // Closing the stream makes run() loop: do not reopen a channel on a session that is gone
+        if (stopped) {
+            return false;
+        }
+
         HttpResponse<InputStream> streamResponse = null;
         try {
             logger.debug("Start eventing channel on {}", uri);
@@ -110,6 +116,10 @@ public class ChunkEventListener extends AbstractLoopingThread {
             streamResponse = httpClient.send(request, BodyHandlers.ofInputStream());
         }
         catch (IOException e) {
+            if (stopped) {
+                return false;
+            }
+
             logger.error("Unable to open event channel. Maybe the O2G server is not reachable", e);
 
             Behavior behavior = sessionMonitoringHandler.getPolicy()
@@ -156,6 +166,7 @@ public class ChunkEventListener extends AbstractLoopingThread {
 
     @Override
     public void stop() {
+        stopped = true;
         if (currentEventStream != null) {
             try {
                 currentEventStream.close();

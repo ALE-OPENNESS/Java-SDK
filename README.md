@@ -118,6 +118,9 @@ server crashes or becomes unreachable, the SDK:
 5. Re-subscribes to events after recovery
 6. Notifies the application via `onSessionRecovered`
 
+The `Session` object and the services you have already retrieved from it remain
+valid after a recovery: there is no need to retrieve them again.
+
 ### Custom monitoring policy
 
 Extend `SessionMonitoringPolicy` to control SDK behaviour and receive

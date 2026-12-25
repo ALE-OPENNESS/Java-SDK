@@ -99,16 +99,18 @@ public class SessionImpl implements Session {
 
     final static Logger logger = LoggerFactory.getLogger(SessionImpl.class);
 
-    private SessionInfo info;
-    private final ServiceFactory serviceFactory;
+    // Replaced on each recovery
+    private volatile SessionInfo info;
+    private volatile ServiceFactory serviceFactory;
     private EventSubscriptionManager chunkEventing = null;
     private KeepAlive keepAlive = null;
     private SessionMonitoringHandler sessionMonitoringHandler = null;
 
     private String subscriptionId = null;
 
-    private Account account = null;
+    private volatile Account account = null;
     private String loginName;
+    private volatile boolean closed = false;
 
     // Callback to notify ServiceEndPointImpl that subscription is stored
     private final Consumer<Subscription> onSubscriptionCallback;
@@ -146,6 +148,43 @@ public class SessionImpl implements Session {
     @Override
     public Account getAccount() {
         return account;
+    }
+
+    /**
+     * Moves this session onto a new O2G session, opened to recover from the loss of
+     * the previous one. The application keeps using the same {@code Session} object,
+     * and the services it has already retrieved.
+     *
+     * @return {@code false} if the application has closed the session in the meantime
+     */
+    boolean renew(ServiceFactory newServiceFactory, SessionInfo sessionInfo, String o2gLoginName, boolean expire) {
+
+        // Stop the threads still attached to the lost session
+        keepAlive.stop();
+        if (chunkEventing != null) {
+            chunkEventing.stop();
+        }
+
+        synchronized (this) {
+            if (closed) {
+                return false;
+            }
+
+            newServiceFactory.adoptServices(this.serviceFactory);
+
+            this.serviceFactory = newServiceFactory;
+            this.info = sessionInfo;
+            this.account = new ImplAccount(loginName, o2gLoginName, expire);
+            this.subscriptionId = null;
+            this.chunkEventing = null;
+
+            startKeepAlive();
+            return true;
+        }
+    }
+
+    boolean isClosed() {
+        return closed;
     }
 
     private void startKeepAlive() {
@@ -248,6 +287,10 @@ public class SessionImpl implements Session {
 
     @Override
     public void close() {
+        synchronized (this) {
+            closed = true;
+        }
+
         if (subscriptionId != null) {
             stopEventing();
         }

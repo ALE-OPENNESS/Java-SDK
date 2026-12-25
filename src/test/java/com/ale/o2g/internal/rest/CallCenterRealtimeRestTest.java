@@ -30,8 +30,10 @@ import org.junit.jupiter.api.Test;
 
 import com.ale.o2g.test.AbstractRestServiceTest;
 import com.ale.o2g.types.ccrt.AgentAttributes;
+import com.ale.o2g.types.ccrt.AgentProcessingGroupAttributes;
 import com.ale.o2g.types.ccrt.Context;
 import com.ale.o2g.types.ccrt.Filter;
+import com.ale.o2g.types.ccrt.OtherProcessingGroupAttributes;
 import com.ale.o2g.types.ccrt.QueueAttributes;
 import com.ale.o2g.types.ccrt.RtiObjectIdentifier;
 
@@ -75,6 +77,29 @@ class CallCenterRealtimeRestTest extends AbstractRestServiceTest<CallCenterRealt
 	        // queueFilter arrays
 	        json.assertArrayContains("$.filter.queueFilter.attributes", List.of("ExpectedWaitingTime", "NbOfWaitingCalls"));
 	        json.assertArrayContains("$.filter.queueFilter.numbers", List.of("1001", "1002"));
+		});
+
+		assertTrue(result);
+	}
+
+	@Test
+	void testSetContextWithProcessingGroups() throws Exception {
+
+		defineResponse(200, "");
+
+		Filter filter = new Filter();
+		filter.setAgentProcessingGroupNumbers(new String[] { "60121" });
+		filter.setAgentProcessingGroupAttributes(AgentProcessingGroupAttributes.State);
+		filter.setOtherProcessingGroupNumbers(new String[] { "60122" });
+		filter.setOtherProcessingGroupAttributes(OtherProcessingGroupAttributes.State);
+
+		boolean result = service.setContext(new Context(30, 5, filter));
+
+		assertRequest().method(POST).uri("/ctx").jsonBody(json -> {
+			json.assertArrayContains("$.filter.pgAgentFilter.numbers", List.of("60121"));
+			json.assertArrayContains("$.filter.pgAgentFilter.attributes", List.of("State"));
+			json.assertArrayContains("$.filter.pgOtherFilter.numbers", List.of("60122"));
+			json.assertArrayContains("$.filter.pgOtherFilter.attributes", List.of("State"));
 		});
 
 		assertTrue(result);

@@ -63,8 +63,8 @@ public abstract class AbstractRESTService {
 
     static final List<String> PROHIBITED = List.of(".", "..", "", "~" , "|");
     
-    protected URI uri;
-    protected HttpClientWrapper httpClient;
+    protected volatile URI uri;
+    protected volatile HttpClientWrapper httpClient;
     protected FileDownloader fileDownloader;
     
     protected Gson gson = new GsonBuilder().setExclusionStrategies(new AnnotationExclusionStrategy()).create();
@@ -75,6 +75,15 @@ public abstract class AbstractRESTService {
         this.uri = uri;
         this.httpClient = httpClient;
         this.fileDownloader = this::downloadedFile;
+    }
+
+    /**
+     * Moves this service onto the session opened by a recovery, so that the
+     * references held by the application remain valid.
+     */
+    public void rebind(HttpClientWrapper httpClient, URI uri) {
+        this.httpClient = httpClient;
+        this.uri = uri;
     }
     
     protected boolean isSucceeded(int statusCode) {

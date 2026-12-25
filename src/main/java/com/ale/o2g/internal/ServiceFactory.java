@@ -19,8 +19,11 @@
 package com.ale.o2g.internal;
 
 import java.net.URI;
+import java.util.EventListener;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -45,6 +48,7 @@ import com.ale.o2g.TelephonyService;
 import com.ale.o2g.UserManagementService;
 import com.ale.o2g.UsersService;
 import com.ale.o2g.internal.events.ccstats.CallCenterStatisticsEventListener;
+import com.ale.o2g.internal.rest.AbstractRESTService;
 import com.ale.o2g.internal.rest.AnalyticsRest;
 import com.ale.o2g.internal.rest.AuthenticationRest;
 import com.ale.o2g.internal.rest.CallCenterAgentRest;
@@ -93,7 +97,7 @@ public class ServiceFactory {
 	private HttpClientWrapper httpClientWrapper = null;
 
 	private final Map<Service, URI> servicesUri = new HashMap<Service, URI>();
-	private final Map<Service, IService> services = new HashMap<Service, IService>();
+	private final Map<Service, IService> services = new ConcurrentHashMap<Service, IService>();
 
     // Add a reference on the event listener. Use firt for CallCenterStatistic to implement a callback, but could be also
     // use to add new listener after the subscription, or to delegate in the future this mechanism to the services.
@@ -322,7 +326,7 @@ public class ServiceFactory {
         if (this.listeners != null) {
             
             // Add the CallCenterService service to the listeners
-            this.listeners.add(CallCenterStatisticsEventListener.class, (CallCenterStatisticsRest)service);
+            addStatisticsListener((CallCenterStatisticsRest)service);
         }   
         
         return service;
@@ -406,7 +410,29 @@ public class ServiceFactory {
         // We need to associate CallCenterService in the listener at this level
         IService service = services.get(Service.CallCenterStatistics);
         if (service != null) {
-            this.listeners.add(CallCenterStatisticsEventListener.class, (CallCenterStatisticsRest)service);
+            addStatisticsListener((CallCenterStatisticsRest)service);
         }
+    }
+
+    // The listeners outlive a recovery: do not register the same service twice
+    private void addStatisticsListener(CallCenterStatisticsRest service) {
+        List<EventListener> registered = this.listeners.getListeners(CallCenterStatisticsEventListener.class);
+        if ((registered == null) || !registered.contains(service)) {
+            this.listeners.add(CallCenterStatisticsEventListener.class, service);
+        }
+    }
+
+    /**
+     * Takes over the services created by the factory of a lost session. They are
+     * moved onto the new session, so the application can keep using them.
+     */
+    public void adoptServices(ServiceFactory previous) {
+        previous.services.forEach((name, service) -> {
+            URI serviceUri = servicesUri.get(name);
+            if ((serviceUri != null) && !services.containsKey(name)) {
+                ((AbstractRESTService) service).rebind(httpClientWrapper, serviceUri);
+                services.put(name, service);
+            }
+        });
     }
 }

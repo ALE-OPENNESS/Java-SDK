@@ -55,7 +55,8 @@ class AnalyticsRestTest extends AbstractRestServiceTest<AnalyticsRest> {
 	        				"value":"2321",
 	        				"type":"Error",
 	        				"nbOccurs":1,
-	        				"node": "2"
+	        				"node": "2",
+	        				"equipment": "12"
 	        			}
 	        		]
         		}
@@ -67,6 +68,7 @@ class AnalyticsRestTest extends AbstractRestServiceTest<AnalyticsRest> {
         assertNotNull(incidents);
         assertEquals(1, incidents.size());
         assertEquals(2321, incidents.iterator().next().getId());
+        assertEquals("12", incidents.iterator().next().getEquipement());
     }
 
     @Test

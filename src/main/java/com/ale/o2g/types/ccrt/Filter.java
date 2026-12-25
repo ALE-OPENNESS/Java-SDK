@@ -94,10 +94,10 @@ public class Filter {
     private PilotRtiFilter pilotFilter;
     private QueueRtiFilter queueFilter;
 
-    @SerializedName(value = "teamFilter")
+    @SerializedName(value = "pgAgentFilter")
     private AgentProcessingGroupRtiFilter agentProcessingGroupFilter;
 
-    @SerializedName(value = "otherPgFilter")
+    @SerializedName(value = "pgOtherFilter")
     private OtherProcessingGroupRtiFilter otherProcessingGroupFilter;
 
     /**
