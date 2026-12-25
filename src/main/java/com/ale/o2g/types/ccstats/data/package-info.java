@@ -45,11 +45,11 @@
  *     LocalDateTime timeSlot = slot.getTimeSlot();
  *     for (AgentStatisticsRow row : slot.getRows()) {
  *         // Access counters dynamically using the attribute enum
- *         Integer answeredCalls = row.get(AgentAttributes.nbCallsServed).asInteger();
- *         Duration avgCallDuration = row.get(AgentAttributes.callProcADur).asDuration();
+ *         Integer answeredCalls = row.get(AgentAttributes.nbAcdServedCalls).asInteger();
+ *         Duration avgConversation = row.get(AgentAttributes.convAcdADur).asDuration();
  *
- *         System.out.println(row.getAgentId() + " - Answered calls: " + answeredCalls 
- *                            + ", Avg call duration: " + avgCallDuration);
+ *         System.out.println(row.getNumber() + " - Answered calls: " + answeredCalls 
+ *                            + ", Avg conversation: " + avgConversation);
  *     }
  * }
  * </code></pre>

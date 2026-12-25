@@ -35,17 +35,17 @@
  *         name, and unique key.</li>
  *     <li>{@link com.ale.o2g.types.ccrt.RtiObjects RtiObjects}: Groups collections of {@link com.ale.o2g.types.ccrt.RtiObjectIdentifier RtiObjectIdentifier} for all
  *         CCD object types (agents, pilots, queues, processing groups). Can be used to create
- *         a {@link com.ale.o2g.types.ccrt.Filter AbstractFilter} containing all these objects.</li>
- *     <li>{@link com.ale.o2g.types.ccrt.Filter AbstractFilter}: Defines which CCD objects and their attributes should be included
+ *         a {@link com.ale.o2g.types.ccrt.Filter Filter} containing all these objects.</li>
+ *     <li>{@link com.ale.o2g.types.ccrt.Filter Filter}: Defines which CCD objects and their attributes should be included
  *         in real-time eventing. Filters can be applied when creating a {@link com.ale.o2g.types.ccrt.Context}.</li>
  *     <li>{@link com.ale.o2g.types.ccrt.Context}: Represents a subscription to CCD real-time events, specifying
- *         the observation period, notification frequency, and the {@link com.ale.o2g.types.ccrt.Filter AbstractFilter} defining
+ *         the observation period, notification frequency, and the {@link com.ale.o2g.types.ccrt.Filter Filter} defining
  *         which objects and attributes are monitored.</li>
  * </ul>
  * <p>
  * Typical workflow:
  * <ol>
- *     <li>Create a {@link com.ale.o2g.types.ccrt.Filter AbstractFilter} to select which CCD objects and attributes to monitor.</li>
+ *     <li>Create a {@link com.ale.o2g.types.ccrt.Filter Filter} to select which CCD objects and attributes to monitor.</li>
  *     <li>Use the filter to create a {@link com.ale.o2g.types.ccrt.Context Context} defining the observation period and notification frequency.</li>
  *     <li>Pass the context to the {@link com.ale.o2g.CallCenterRealtimeService CallCenterRealtimeService} to start monitoring real-time events.</li>
  *     <li>Receive and handle events through a listener implementing {@link com.ale.o2g.internal.events.ccstats.CallCenterStatisticsEventListener CallCenterStatisticsEventListener}.</li>

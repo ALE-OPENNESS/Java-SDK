@@ -133,7 +133,7 @@ public interface ManagementService extends IService {
     /**
      * Queries the list of object instances that match the specified filter.
      * <pre>{@code
-     *     AbstractFilter filter = AbstractFilter.create("StationType", AttributeFilter.Equals, "ANALOG");
+     *     Filter filter = Filter.create("StationType", Filter.Operation.Equals, "ANALOG");
      *     Collection<String> objectInstances = managementService.getObjectInstances(5, "Subscriber", filter);
      * }</pre>
      *

@@ -471,6 +471,10 @@ session.getCallCenterAgentService().setReady();
 - `TelephonyService`, `UsersService` and `CallCenterManagementService` have new
   methods. This only matters if you implement these interfaces yourself, for example
   in your tests.
+- `CallCenterRealtimeEventListener.onPGAgenRtiChanged` is renamed
+  `onPGAgentRtiChanged`. Rename your method: if you extend
+  `CallCenterRealtimeEventAdapter` without `@Override`, the old name still compiles
+  but is no longer called.
 - `getKey()` is deprecated on the call center real-time events. Use `getNumber()`.
 
 ### From `O2G.connect(Host)`

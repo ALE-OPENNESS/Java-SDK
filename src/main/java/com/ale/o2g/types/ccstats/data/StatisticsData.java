@@ -42,12 +42,12 @@ import com.ale.o2g.internal.util.FormatUtil;
  *
  * <p><b>Typical usage:</b></p>
  * <pre><code>
- * StatisticsData data = statService.getJsonData(context, dateRange);
+ * StatisticsData data = statService.getData(context, dateRange);
  *
  * for (StatisticsData.ObjectStatistics&lt;AgentStatisticsRow&gt; slot : data.getAgentsStats()) {
  *     LocalDateTime timeSlot = slot.getTimeSlot();
  *     for (AgentStatisticsRow row : slot.getRows()) {
- *         Integer answeredCalls = row.get(AgentAttributes.nbCallsServed).asInteger();
+ *         Integer answeredCalls = row.get(AgentAttributes.nbAcdServedCalls).asInteger();
  *     }
  * }
  * </code></pre>

@@ -29,14 +29,14 @@ package com.ale.o2g.events.ccrt;
  * This is especially useful when handling a subset of call center real-time events.
  * <p>
  * Example usage:
- * <pre>{@code
+ * <pre><code>
  * public class MyRealtimeListener extends CallCenterRealtimeEventAdapter {
  *     {@literal @}Override
- *     public void onAgentRtiChanged(OnAcdStatsProgressEvent e) {
+ *     public void onAgentRtiChanged(OnAgentRtiChangedEvent e) {
  *         // Handle agent updates
  *     }
  * }
- * }</pre>
+ * </code></pre>
  * 
  * @see CallCenterRealtimeEventListener
  * @since 2.7.4
@@ -83,7 +83,7 @@ public abstract class CallCenterRealtimeEventAdapter implements CallCenterRealti
      * {@inheritDoc} Default empty implementation.
      */
     @Override
-    public void onPGAgenRtiChanged(OnPGAgentRtiChangedEvent e) {
+    public void onPGAgentRtiChanged(OnPGAgentRtiChangedEvent e) {
         // Default empty implementation
     }
 }

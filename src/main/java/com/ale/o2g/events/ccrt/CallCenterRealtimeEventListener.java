@@ -46,7 +46,7 @@ import java.util.EventListener;
  * <p>
  * Typical usage:
  * <ol>
- *     <li>Create a class implementing {@code CallCenterStatisticsEventListener} or extend 
+ *     <li>Create a class implementing {@code CallCenterRealtimeEventListener} or extend 
  *         {@link CallCenterRealtimeEventAdapter}.</li>
  *     <li>Instantiate your concrete listener class.</li>
  *     <li>Register the listener with a {@link com.ale.o2g.Subscription} in a session 
@@ -58,7 +58,7 @@ import java.util.EventListener;
  * <p>
  * Example implementation:
  * <pre><code>
- * public class MyRealtimeListener implements CallCenterStatisticsEventListener {
+ * public class MyRealtimeListener implements CallCenterRealtimeEventListener {
  *     {@literal @}Override
  *     public void onAgentRtiChanged(OnAgentRtiChangedEvent e) {
  *         // Process agent event
@@ -69,7 +69,7 @@ import java.util.EventListener;
  *         // Process pilot event
  *     }
  *
- *     // Implement other methods as needed
+ *     // Implement the other methods, or extend CallCenterRealtimeEventAdapter
  * }
  * </code></pre>
  * <p>
@@ -115,7 +115,7 @@ public interface CallCenterRealtimeEventListener extends EventListener {
      *
      * @param e the event object containing details about the change
      */
-    void onPGAgenRtiChanged(OnPGAgentRtiChangedEvent e);
+    void onPGAgentRtiChanged(OnPGAgentRtiChangedEvent e);
 
     /**
      * Called periodically to notify when processing groups, other than agent groups,

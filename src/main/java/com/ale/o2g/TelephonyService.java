@@ -307,7 +307,8 @@ public interface TelephonyService extends IService {
      * @param autoAnswer          if {@code true}, the callee is called immediately; if {@code false},
      *                            the user's device is called first before placing the call to the callee
      * @param inhibitProgressTone {@code true} to inhibit the progress tone on the outbound call
-     * @param associatedData      correlator data to attach to the call (as a string)
+     * @param associatedData      correlator data to attach to the call, as plain text. The SDK
+     *                            converts it to hexadecimal: do not convert it yourself
      * @param callingNumber       optional calling number to present to the public network, used to mask
      *                            the real calling extension number
      * @param loginName           the login name
@@ -364,7 +365,8 @@ public interface TelephonyService extends IService {
      * @param autoAnswer          if {@code true}, the callee is called immediately; if {@code false},
      *                            the user's device is called first before placing the call to the callee
      * @param inhibitProgressTone {@code true} to inhibit the progress tone on the outbound call
-     * @param associatedData      correlator data to attach to the call (as a string)
+     * @param associatedData      correlator data to attach to the call, as plain text. The SDK
+     *                            converts it to hexadecimal: do not convert it yourself
      * @param callingNumber       optional calling number to present to the public network, used to mask
      *                            the real calling extension number
      * @return {@code true} in case of success; {@code false} otherwise.

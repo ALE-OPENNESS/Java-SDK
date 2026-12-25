@@ -227,8 +227,8 @@ public interface SessionMonitoringPolicy {
      * <pre>
      * {@code
      *      // Retry to establish the chunk channel after 5 seconds
-     *      Behavior getBehaviorOnChunkChannelFailure(Session session, Exception e) {
-     *          return new RetryAfter(5, TimeUnit.SECONDS)
+     *      public Behavior getBehaviorOnChunkChannelFailure(Session session, Exception e) {
+     *          return new RetryAfter(5, TimeUnit.SECONDS);
      *      }
      * }
      * </pre>

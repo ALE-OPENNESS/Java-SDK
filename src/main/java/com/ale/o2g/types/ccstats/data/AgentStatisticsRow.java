@@ -43,7 +43,7 @@ import com.ale.o2g.types.ccstats.AgentAttributes;
  * This class inherits from {@link StatisticsRow}, which provides generic access 
  * to its metrics via the associated attribute enum, allowing dynamic retrieval such as:
  * <pre><code>
- * Duration duration = agentStatRow.get(AgentAttributes.convTDur).asDuration();
+ * Duration duration = agentStatRow.get(AgentAttributes.convAcdTDur).asDuration();
  * </code></pre>
  *
  * @since 2.7.4

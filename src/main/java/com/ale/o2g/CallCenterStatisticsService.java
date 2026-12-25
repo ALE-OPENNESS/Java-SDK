@@ -88,7 +88,7 @@ import com.ale.o2g.types.common.DateRange;
  * Context context = statService.createContext(requester, "AgentStatContext", "Agent Statistics", filter);
  *
  * // Retrieve in-memory statistics for a date range
- * LocalDate startDate = LocalDate.of(2025, 10, 1);
+ * LocalDateTime startDate = LocalDateTime.of(2025, 10, 1, 0, 0);
  * DateRange range = new DateRange(startDate, startDate.plusDays(4));
  * StatisticsData statistics = statService.getData(context, range);
  *
@@ -385,7 +385,7 @@ public interface CallCenterStatisticsService extends IService {
      *     TimeInterval.HOUR,
      *     Format.EXCEL,
      *     Paths.get("downloads"),
-     *     (percent, message) -> System.out.println(percent + "% - " + message)
+     *     (step, percent) -> System.out.println(step + " - " + percent + "%")
      * );
      *
      * future.whenComplete((path, ex) -> {
@@ -451,7 +451,7 @@ public interface CallCenterStatisticsService extends IService {
      *     LocalDate.of(2025, 10, 5),
      *     Format.CSV,
      *     Paths.get("reports"),
-     *     (percent, message) -&gt; System.out.println(percent + "% - " + message)
+     *     (step, percent) -&gt; System.out.println(step + " - " + percent + "%")
      * );
      *
      * future.whenComplete((path, ex) -&gt; {
@@ -515,7 +515,7 @@ public interface CallCenterStatisticsService extends IService {
      *     context,
      *     Format.EXCEL,
      *     Paths.get("downloads"),
-     *     (percent, message) -&gt; System.out.println(percent + "% - " + message)
+     *     (step, percent) -&gt; System.out.println(step + " - " + percent + "%")
      * );
      *
      * future.whenComplete((path, ex) -&gt; {
@@ -574,10 +574,10 @@ public interface CallCenterStatisticsService extends IService {
      * <pre><code>
      * CompletableFuture&lt;Path&gt; future = statService.getFileData(
      *     context,
-     *     new DateRange(LocalDate.of(2025, 9, 1), LocalDate.of(2025, 9, 30)),
+     *     new DateRange(LocalDateTime.of(2025, 9, 1, 0, 0), LocalDateTime.of(2025, 9, 30, 0, 0)),
      *     Format.CSV,
      *     Paths.get("reports"),
-     *     (percent, message) -&gt; System.out.println(percent + "% - " + message)
+     *     (step, percent) -&gt; System.out.println(step + " - " + percent + "%")
      * );
      *
      * future.whenComplete((path, ex) -&gt; {

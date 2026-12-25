@@ -24,7 +24,7 @@ import com.ale.o2g.events.O2GEvent;
 import com.ale.o2g.internal.util.FormatUtil;
 
 /**
- * Event delivered by {@link CallCenterRealtimeEventListener#onAgentRtiChanged(OnAgentRtiChangedEvent) onAgentRtiChanged(OnAcdStatsProgressEvent)}
+ * Event delivered by {@link CallCenterRealtimeEventListener#onAgentRtiChanged(OnAgentRtiChangedEvent) onAgentRtiChanged(OnAgentRtiChangedEvent)}
  * whenever the attributes of one or more CCD agents change.
  * <p>
  * This event contains only the attributes that have changed since the previous notification.
@@ -34,7 +34,7 @@ import com.ale.o2g.internal.util.FormatUtil;
  * Typical usage:
  * <pre><code>
  * {@literal @}Override
- * public void onAgentRtiChanged(OnAcdStatsProgressEvent e) {
+ * public void onAgentRtiChanged(OnAgentRtiChangedEvent e) {
  *     int nbServerACDCalls = e.getNbOfServedACDCalls();
  *     // ...
  * }

@@ -32,7 +32,7 @@ import com.ale.o2g.internal.util.JsonEnumDeserializerFallback;
  *
  * <p>Example usage:
  * <pre>{@code
- * Reason reason = callRecord.getReason();
+ * Reason reason = participant.getReason();
  * if (reason == Reason.ABANDONED) {
  *     System.out.println("The caller abandoned the call before it was answered.");
  * }

@@ -185,7 +185,7 @@ public class PbxAttribute {
      *             PbxAttributeMap.create(Arrays.asList(
      *                 PbxAttribute.create("Param1", 1),
      *                 PbxAttribute.create("Param2", true)
-     *             )
+     *             ))
      *         );
      * }</pre>
      * @param attrName the attribute name

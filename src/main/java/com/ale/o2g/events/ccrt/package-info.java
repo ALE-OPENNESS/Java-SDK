@@ -34,7 +34,7 @@
  * <p>
  * Each type of RTI notification is represented by a dedicated event class, including:
  * <ul>
- *   <li>{@link com.ale.o2g.events.ccrt.OnAgentRtiChangedEvent OnAcdStatsProgressEvent} - changes for individual agents</li>
+ *   <li>{@link com.ale.o2g.events.ccrt.OnAgentRtiChangedEvent OnAgentRtiChangedEvent} - changes for individual agents</li>
  *   <li>{@link com.ale.o2g.events.ccrt.OnPilotRtiChangedEvent OnPilotRtiChangedEvent} - changes for pilots</li>
  *   <li>{@link com.ale.o2g.events.ccrt.OnQueueRtiChangedEvent OnQueueRtiChangedEvent} - changes for queues</li>
  *   <li>{@link com.ale.o2g.events.ccrt.OnPGAgentRtiChangedEvent OnPGAgentRtiChangedEvent} - changes for agent processing groups</li>
@@ -43,7 +43,7 @@
  * <p>
  * Typical workflow:
  * <ol>
- *     <li>Create a {@link com.ale.o2g.types.ccrt.Filter AbstractFilter} and a 
+ *     <li>Create a {@link com.ale.o2g.types.ccrt.Filter Filter} and a 
  *         {@link com.ale.o2g.types.ccrt.Context Context} to define which CCD objects and attributes 
  *         to monitor and the notification frequency.</li>
  *     <li>Pass the context to the {@link com.ale.o2g.CallCenterRealtimeService CallCenterRealtimeService} 

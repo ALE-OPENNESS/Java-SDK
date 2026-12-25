@@ -30,6 +30,7 @@ public class O2GCredentialsRejectedException extends O2GAuthenticationException 
     @java.io.Serial
     private static final long serialVersionUID = 2890471653318840127L;
 
+    /** The HTTP status returned by the O2G server. */
     private final int httpStatus;
 
     /**

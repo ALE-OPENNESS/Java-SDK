@@ -30,10 +30,10 @@ import com.ale.o2g.internal.util.AssertUtil;
  * <pre>
  *   Filter complex = Filter.and(
  *                      Filter.or(
- *                        Filter.create("Station_Type", AttributeFilter.Equals, "ANALOG"),
- *                        Filter.create("Station_Type", AttributeFilter.Equals, "ALE-300")
+ *                        Filter.create("Station_Type", Filter.Operation.Equals, "ANALOG"),
+ *                        Filter.create("Station_Type", Filter.Operation.Equals, "ALE-300")
  *                      ),
- *                      Filter.create("Directory_Name", OperationFilter.StartsWith, "f")
+ *                      Filter.create("Directory_Name", Filter.Operation.StartsWith, "f")
  *                    );
  * 
  * </pre>

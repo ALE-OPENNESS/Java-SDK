@@ -28,7 +28,6 @@ package com.ale.o2g.events.cca;
  * <p>
  * Typical usage:
  * <pre><code>
- * {@literal @}Override
  * public class MyAgentListener extends CallCenterAgentEventAdapter {
  *     {@literal @}Override
  *     public void onAgentStateChanged(OnAgentStateChangedEvent e) {

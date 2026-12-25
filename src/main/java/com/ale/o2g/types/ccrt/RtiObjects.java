@@ -115,7 +115,7 @@ public class RtiObjects {
      * CallCenterRealtimeService rtiService = session.getCallCenterRealtimeService();
      * 
      * RtiObjects rtiObjects = rtiService.getRtiObjects();
-     * AbstractFilter filter = rtiObjects.createFilter();
+     * Filter filter = rtiObjects.createFilter();
      * 
      * // Use the filter to create a real-time context
      * Context context = new Context(30, 5, filter);
@@ -123,7 +123,7 @@ public class RtiObjects {
      * rtiService.start();
      * </code></pre>
      *
-     * @return a {@code AbstractFilter} containing all objects from this {@code RtiObjects} instance
+     * @return a {@link Filter} containing all objects from this {@code RtiObjects} instance
      */
     public Filter createFilter() {
         Filter filter = new Filter();

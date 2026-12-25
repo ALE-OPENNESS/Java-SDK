@@ -69,8 +69,8 @@ javadoc {
     exclude("com/ale/o2g/util/**")
     exclude("**/rsi/**")
     exclude("**/recording/**")
-    exclude("com/ale/o2g/RsiService")
-    exclude("com/ale/o2g/RecordingService")
+    exclude("com/ale/o2g/RsiService.java")
+    exclude("com/ale/o2g/RecordingService.java")
     options.memberLevel = JavadocMemberLevel.PUBLIC
 }
 

@@ -55,7 +55,7 @@ import com.ale.o2g.types.ccrt.RtiObjects;
  * Example code:
  * <pre><code>
  * // Instantiate an event listener
- * CallCenterStatisticsEventListener myListener = new MyRealtimeListener();
+ * CallCenterRealtimeEventListener myListener = new MyRealtimeListener();
  * 
  * // Attach the listener to a Subscription and register it with the session
  * Subscription subscription = Subscription.newBuilder()

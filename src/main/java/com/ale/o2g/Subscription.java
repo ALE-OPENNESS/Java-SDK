@@ -47,7 +47,7 @@ import com.ale.o2g.internal.events.SubscriptionBuilderImpl;
 public abstract class Subscription {
 
     /**
-     * {@code AbstractFilter} represents a filter used to identify the events the
+     * {@code Filter} represents a filter used to identify the events the
      * application wants to receive.
      * 
      */
@@ -59,7 +59,7 @@ public abstract class Subscription {
         private List<Selector> selectors = new ArrayList<Selector>();
 
         /**
-         * Constructs a new AbstractFilter.
+         * Constructs a new Filter.
          */
         public Filter() {
         }

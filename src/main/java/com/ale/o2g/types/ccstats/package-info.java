@@ -63,7 +63,7 @@
  *         "John Doe", Language.EN, new String[] { "60118", "60119" });
  *
  * AgentFilter filter = Filter.createAgentFilter();
- * filter.setAgentAttributes(AgentAttribute.ALL);
+ * filter.setAgentAttributes(AgentAttributes.ALL);
  *
  * Context context = statsService.createContext(requester, "AgentStats", "Daily agent statistics", filter);
  * </code></pre>

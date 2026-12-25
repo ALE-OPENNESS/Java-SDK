@@ -22,7 +22,7 @@ import com.ale.o2g.events.O2GEvent;
 import com.ale.o2g.types.common.ServiceState;
 
 /**
- * Event delivered by {@link CallCenterRealtimeEventListener#onPGAgenRtiChanged(OnPGAgentRtiChangedEvent) 
+ * Event delivered by {@link CallCenterRealtimeEventListener#onPGAgentRtiChanged(OnPGAgentRtiChangedEvent) 
  * onPGAgentRtiChanged(OnPGAgentRtiChangedEvent)} whenever the attributes of one or more CCD agent 
  * processing groups change.
  * <p>
@@ -41,7 +41,7 @@ import com.ale.o2g.types.common.ServiceState;
  * 
  * @see com.ale.o2g.CallCenterRealtimeService
  * @see com.ale.o2g.types.ccrt.Context
- * @see CallCenterRealtimeEventListener#onPGAgenRtiChanged(OnPGAgentRtiChangedEvent)
+ * @see CallCenterRealtimeEventListener#onPGAgentRtiChanged(OnPGAgentRtiChangedEvent)
  * @since 2.7.4
  */
 public class OnPGAgentRtiChangedEvent extends O2GEvent {

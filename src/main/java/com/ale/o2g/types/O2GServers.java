@@ -26,7 +26,7 @@ package com.ale.o2g.types;
  * A single O2G server. On failure, the SDK automatically retries the same host
  * with exponential backoff until the server is reachable again.
  * <pre>{@code
- * O2GServers servers = O2GServers.Builder()
+ * O2GServers servers = O2GServers.newBuilder()
  *     .primaryHost(new Host("10.0.0.1"))
  *     .build();
  * }</pre>
@@ -37,7 +37,7 @@ package com.ale.o2g.types;
  * like a standalone server. The SDK retries the same host; the virtual IP
  * routes to whichever node is active.
  * <pre>{@code
- * O2GServers servers = O2GServers.Builder()
+ * O2GServers servers = O2GServers.newBuilder()
  *     .primaryHost(new Host("vip.example.com"))
  *     .build();
  * }</pre>
@@ -47,7 +47,7 @@ package com.ale.o2g.types;
  * On primary failure, the SDK switches immediately to the secondary and stays
  * there permanently — it does not switch back to the primary.
  * <pre>{@code
- * O2GServers servers = O2GServers.Builder()
+ * O2GServers servers = O2GServers.newBuilder()
  *     .primaryHost(new Host("10.0.0.1"))
  *     .secondaryHost(new Host("10.0.0.2"))
  *     .build();

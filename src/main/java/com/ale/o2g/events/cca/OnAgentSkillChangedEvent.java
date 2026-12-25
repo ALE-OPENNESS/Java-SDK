@@ -36,7 +36,7 @@ import com.ale.o2g.types.cca.AgentSkillSet;
  * <code>
  * {@literal @}Override
  * public void onAgentSkillChanged(OnAgentSkillChangedEvent e) {
- *     CallProfile updatedSkills = e.getSkills();
+ *     AgentSkillSet updatedSkills = e.getSkills();
  *     // process skill changes
  * }
  * </code>
