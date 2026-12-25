@@ -116,7 +116,7 @@ class TelephonyRestFullTest extends AbstractRestServiceTest<TelephonyRest> {
 		assertTrue(service.makeCall("12000", "12300", true, true, new CorrelatorData("Marketing"), "1234"));
 		assertCalledWith(POST, "/calls",
 				"{" + "\"deviceId\":\"12000\"," + "\"callee\":\"12300\"," + "\"autoAnswer\":true,"
-						+ "\"inhibitProgressTone\":true," + "\"hexaBinaryAssociatedData\":\"Marketing\","
+						+ "\"inhibitProgressTone\":true," + "\"hexaBinaryAssociatedData\":\"4d61726b6574696e67\","
 						+ "\"callingNumber\":\"1234\"" + "}");
 	}
 
@@ -264,6 +264,16 @@ class TelephonyRestFullTest extends AbstractRestServiceTest<TelephonyRest> {
 	}
 
 	@Test
+	void testRetrieveWithLoginName() throws Exception {
+
+		defineResponse(200, "");
+
+		assertTrue(service.retrieve("abcdef12345", "12000", "oxe1000"));
+
+		assertCalledWith(POST, "/calls/abcdef12345/retrieve?loginName=oxe1000", "{\"deviceId\":\"12000\"}");
+	}
+
+	@Test
 	void testSendDtmf() throws Exception {
 
 		defineResponse(200, "");
@@ -345,7 +355,7 @@ class TelephonyRestFullTest extends AbstractRestServiceTest<TelephonyRest> {
 		defineResponse(200, "");
 
 		assertTrue(service.toggleInterphony("10000"));
-		assertCalledWith(POST, "/devices/10000/ithmicro");
+		assertCalledWith(PUT, "/devices/10000/ithmicro");
 	}
 
 	@Test

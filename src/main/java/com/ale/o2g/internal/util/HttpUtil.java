@@ -52,6 +52,14 @@ public class HttpUtil {
 
 	}
 
+	public static HttpRequest PUT(URI uri) {
+		return HttpRequest.newBuilder()
+				.uri(uri)
+				.PUT(HttpRequest.BodyPublishers.noBody())
+				.build();
+
+	}
+
 	public static HttpRequest GET(URI uri) {
 		return HttpRequest.newBuilder()
 				.uri(uri)

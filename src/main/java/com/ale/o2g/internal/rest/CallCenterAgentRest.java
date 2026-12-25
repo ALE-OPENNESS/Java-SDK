@@ -445,7 +445,8 @@ public class CallCenterAgentRest extends AbstractRESTService implements CallCent
 
     private boolean doCancelSupervisorHelpRequest(String otherNumber, String loginName) {
 
-        URI uriDelete = URIBuilder.appendPath(uri, "intrusion");
+        URI uriDelete = URIBuilder.appendPath(uri, "supervisorHelp");
+        uriDelete = URIBuilder.appendQuery(uriDelete, "other", otherNumber);
         if (loginName != null) {
             uriDelete = URIBuilder.appendQuery(uriDelete, "loginName", loginName);
         }

@@ -51,6 +51,7 @@ import com.ale.o2g.internal.events.ccstats.O2GProgressStep;
 import com.ale.o2g.internal.events.ccstats.OnAcdStatsProgressEvent;
 import com.ale.o2g.internal.types.ccstats.AgentFilterImpl;
 import com.ale.o2g.internal.types.ccstats.ContextImpl;
+import com.ale.o2g.internal.types.ccstats.PilotAbandonedCallsFilterImpl;
 import com.ale.o2g.internal.types.ccstats.PilotFilterImpl;
 import com.ale.o2g.internal.types.ccstats.ReportFrequency;
 import com.ale.o2g.internal.types.ccstats.RequesterImpl;
@@ -66,6 +67,7 @@ import com.ale.o2g.types.ccstats.Context;
 import com.ale.o2g.types.ccstats.Filter;
 import com.ale.o2g.types.ccstats.Format;
 import com.ale.o2g.types.ccstats.Language;
+import com.ale.o2g.types.ccstats.PilotAbandonedCallsFilter;
 import com.ale.o2g.types.ccstats.Requester;
 import com.ale.o2g.types.ccstats.TimeInterval;
 import com.ale.o2g.types.ccstats.data.StatisticsData;
@@ -135,7 +137,20 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
     }
     
     
-    private static record StatsFilter(AgentFilterImpl agentFilter, PilotFilterImpl pilotFilter) {
+    private static record StatsFilter(AgentFilterImpl agentFilter, PilotFilterImpl pilotFilter,
+            PilotAbandonedCallsFilterImpl pilotAbandonedCallFilter) {
+
+        static StatsFilter of(Filter filter) {
+            if (filter instanceof AgentFilter) {
+                return new StatsFilter((AgentFilterImpl) filter, null, null);
+            }
+            else if (filter instanceof PilotAbandonedCallsFilter) {
+                return new StatsFilter(null, null, (PilotAbandonedCallsFilterImpl) filter);
+            }
+            else {
+                return new StatsFilter(null, (PilotFilterImpl) filter, null);
+            }
+        }
     }
 
     private static record Supervised(String number) {
@@ -246,13 +261,7 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
 
         AssertUtil.requireNotNull(filter, "filter");
 
-        StatsFilter statsFilter = null;
-        if (filter instanceof AgentFilter) {
-            statsFilter = new StatsFilter((AgentFilterImpl) filter, null);
-        }
-        else {
-            statsFilter = new StatsFilter(null, (PilotFilterImpl) filter);
-        }
+        StatsFilter statsFilter = StatsFilter.of(filter);
 
         StatsContext statContext = new StatsContext(requester.getId(), label, description, statsFilter);
 
@@ -373,13 +382,7 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
 
         Filter filter = context.getFilter();
         
-        StatsFilter statsFilter = null;
-        if (filter instanceof AgentFilter) {
-            statsFilter = new StatsFilter((AgentFilterImpl) filter, null);
-        }
-        else {
-            statsFilter = new StatsFilter(null, (PilotFilterImpl) filter);
-        }
+        StatsFilter statsFilter = StatsFilter.of(filter);
 
         StatsContext statContext = new StatsContext(context.getRequesterId(), context.getLabel(), context.getDescription(), statsFilter);
 

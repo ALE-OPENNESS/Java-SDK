@@ -21,8 +21,10 @@ package com.ale.o2g.internal.rest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.DayOfWeek;
@@ -31,6 +33,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -45,6 +48,8 @@ import com.ale.o2g.types.ccstats.Context;
 import com.ale.o2g.types.ccstats.Filter;
 import com.ale.o2g.types.ccstats.Format;
 import com.ale.o2g.types.ccstats.Language;
+import com.ale.o2g.types.ccstats.PilotAbandonedCallsAttributes;
+import com.ale.o2g.types.ccstats.PilotAbandonedCallsFilter;
 import com.ale.o2g.types.ccstats.Requester;
 import com.ale.o2g.types.ccstats.TimeInterval;
 import com.ale.o2g.types.ccstats.data.StatisticsData;
@@ -124,6 +129,27 @@ class CallCenterStatisticsRestTest extends AbstractRestServiceTest<CallCenterSta
 
 		assertNotNull(context);
 		assertEquals("ctx1", context.getId());
+	}
+
+	@Test
+	void testCreateContext_PilotAbandonedCallsFilter() throws Exception {
+
+		defineResponse(200, "{ \"id\":\"ctx1\" }");
+
+		PilotAbandonedCallsFilter filter = Filter.createPilotAbandonedCallsFilter();
+		filter.addNumbers(new String[] { "3000", "3001" });
+		filter.setPilotAbandonedCallsAttributes(PilotAbandonedCallsAttributes.waitingTime, PilotAbandonedCallsAttributes.callerNumber);
+
+		RequesterImpl requester = new RequesterImpl("sup1", Language.EN, ZoneOffset.UTC);
+		Context context = service.createContext(requester, "the label", "the description", filter);
+
+		assertRequest().method(POST).uri("/scope/sup1/ctx").jsonBody(json -> {
+	        json.assertArrayContains("$.filter.pilotAbandonedCallFilter.attributes", List.of("waitingTime", "callerNumber"));
+	        json.assertArrayContains("$.filter.pilotAbandonedCallFilter.numbers", List.of("3000", "3001"));
+		});
+
+		assertNotNull(context);
+		assertSame(filter, context.getFilter());
 	}
 
 	@Test
@@ -237,6 +263,46 @@ class CallCenterStatisticsRestTest extends AbstractRestServiceTest<CallCenterSta
 
 		assertTrue(result);
 	}	
+
+	@Test
+	void testUpdateContext_PilotAbandonedCallsFilter() throws Exception {
+
+		defineResponse(200, "");
+
+		PilotAbandonedCallsFilter filter = Filter.createPilotAbandonedCallsFilter();
+		filter.addNumbers(new String[] { "3000", "3001" });
+		filter.setPilotAbandonedCallsAttributes(PilotAbandonedCallsAttributes.waitingTime, PilotAbandonedCallsAttributes.callerNumber);
+
+		Context context = new ContextImpl("ctx1", "sup1");
+		context.setFilter(filter);
+
+		boolean result = service.updateContext(context);
+
+		assertRequest().method(PUT).uri("/scope/sup1/ctx/ctx1").jsonBody(json -> {
+	        json.assertArrayContains("$.filter.pilotAbandonedCallFilter.attributes", List.of("waitingTime", "callerNumber"));
+	        json.assertArrayContains("$.filter.pilotAbandonedCallFilter.numbers", List.of("3000", "3001"));
+		});
+
+		assertTrue(result);
+	}
+
+	@Test
+	void testGetContext_PilotAbandonedCallsFilter() throws Exception {
+
+		defineResponse(200, """
+				{
+					"ctxId": "ctx1",
+					"supervisorId": "sup1",
+					"filter": { "pilotAbandonedCallFilter": { "numbers": ["3000"], "attributes": ["waitingTime"] } }
+				}
+				""");
+
+		Context context = service.getContext(new RequesterImpl("sup1", Language.EN, ZoneOffset.UTC), "ctx1");
+
+		PilotAbandonedCallsFilter filter = assertInstanceOf(PilotAbandonedCallsFilter.class, context.getFilter());
+		assertEquals(Set.of("3000"), filter.getNumbers());
+		assertEquals(Set.of(PilotAbandonedCallsAttributes.waitingTime), filter.getPilotAbandonedCallsAttributes());
+	}
 	
 // --------------------------------------------------
 // Data

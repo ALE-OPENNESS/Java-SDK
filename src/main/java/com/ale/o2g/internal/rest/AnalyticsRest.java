@@ -244,6 +244,9 @@ public class AnalyticsRest extends AbstractRESTService implements AnalyticsServi
     	    	
         URI uriGet = URIBuilder.appendPath(uri, "charging");
         uriGet = URIBuilder.appendQuery(uriGet, "nodeId", String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")));
+        uriGet = URIBuilder.appendQuery(uriGet, "files", AssertUtil.requireNotNull(files, "files").stream()
+                .map(ChargingFile::getName)
+                .collect(Collectors.joining(",")));
         
         if (topResults != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "top", String.valueOf(topResults));

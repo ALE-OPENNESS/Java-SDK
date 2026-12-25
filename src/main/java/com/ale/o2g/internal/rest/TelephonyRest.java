@@ -255,7 +255,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
 
         String hexaBinaryAssociatedData = null;
         if (correlatorData != null) {
-            hexaBinaryAssociatedData = correlatorData.asString();
+            hexaBinaryAssociatedData = HexaString.toHexaString(correlatorData.asByteArray());
         }
 
         String json = gson.toJson(new MakeCallRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"),
@@ -970,6 +970,9 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
         }
 
         URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "retrieve");
+        if (loginName != null) {
+            uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
+        }
 
         String json = gson.toJson(new DeviceIdRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId")));
         
@@ -1225,9 +1228,9 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("toggleInterphony() called with: deviceId={}", deviceId);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"), "ithmicro");
+        URI uriPut = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"), "ithmicro");
 
-        HttpRequest request = HttpUtil.POST(uriPost);
+        HttpRequest request = HttpUtil.PUT(uriPut);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
         return isSucceeded(response);
     }

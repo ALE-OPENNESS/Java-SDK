@@ -185,10 +185,11 @@ class AnalyticsRestTest extends AbstractRestServiceTest<AnalyticsRest> {
         java.util.Calendar cal = java.util.Calendar.getInstance();
         cal.set(2026, java.util.Calendar.JULY, 14);
         
-        ChargingFile file = new ChargingFile("file1.csv", cal.getTime()) {};
-        ChargingResult result = service.getChargings(1, List.of(file), true);
+        ChargingFile file1 = new ChargingFile("file1.csv", cal.getTime()) {};
+        ChargingFile file2 = new ChargingFile("file2.csv", cal.getTime()) {};
+        ChargingResult result = service.getChargings(1, List.of(file1, file2), true);
 
-        assertCalledWith(GET, "/charging?nodeId=1&all=true");
+        assertCalledWith(GET, "/charging?nodeId=1&files=file1.csv%2Cfile2.csv&all=true");
 
         assertNotNull(result);
         assertEquals(1, result.getChargings().size());

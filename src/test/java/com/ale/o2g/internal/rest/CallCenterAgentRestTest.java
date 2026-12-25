@@ -253,7 +253,7 @@ class CallCenterAgentRestTest extends AbstractRestServiceTest<CallCenterAgentRes
         defineResponse(200, "");
 
         assertTrue(service.rejectAgentHelpRequest("12001", "oxe1000"));
-        assertCalledWith(DELETE, "/intrusion?loginName=oxe1000");
+        assertCalledWith(DELETE, "/supervisorHelp?other=12001&loginName=oxe1000");
     }
 
 
@@ -521,7 +521,7 @@ class CallCenterAgentRestTest extends AbstractRestServiceTest<CallCenterAgentRes
 
         assertTrue(service.rejectAgentHelpRequest("12001"));
 
-        assertCalledWith(DELETE, "/intrusion");
+        assertCalledWith(DELETE, "/supervisorHelp?other=12001");
     }
 
     // ── cancelSupervisorHelpRequest ───────────────────────────────────────────────
@@ -532,7 +532,7 @@ class CallCenterAgentRestTest extends AbstractRestServiceTest<CallCenterAgentRes
 
         assertTrue(service.cancelSupervisorHelpRequest("supervisor1", "oxe1000"));
 
-        assertCalledWith(DELETE, "/intrusion?loginName=oxe1000");
+        assertCalledWith(DELETE, "/supervisorHelp?other=supervisor1&loginName=oxe1000");
     }
 
     @Test
@@ -541,7 +541,7 @@ class CallCenterAgentRestTest extends AbstractRestServiceTest<CallCenterAgentRes
 
         assertTrue(service.cancelSupervisorHelpRequest("supervisor1"));
 
-        assertCalledWith(DELETE, "/intrusion");
+        assertCalledWith(DELETE, "/supervisorHelp?other=supervisor1");
     }
 
     // ── requestSnaphot ────────────────────────────────────────────────────────────

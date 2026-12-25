@@ -21,12 +21,14 @@ package com.ale.o2g.internal.types.ccstats;
 import com.ale.o2g.types.ccstats.AgentFilter;
 import com.ale.o2g.types.ccstats.Context;
 import com.ale.o2g.types.ccstats.Filter;
+import com.ale.o2g.types.ccstats.PilotAbandonedCallsFilter;
 import com.ale.o2g.types.ccstats.PilotFilter;
 
 /**
  */
 public class ContextImpl implements Context {
-	private static record StatsFilter(AgentFilterImpl agentFilter, PilotFilterImpl pilotFilter) {}
+	private static record StatsFilter(AgentFilterImpl agentFilter, PilotFilterImpl pilotFilter,
+			PilotAbandonedCallsFilterImpl pilotAbandonedCallFilter) {}
     
     private String ctxId;
     private String supervisorId;
@@ -47,6 +49,9 @@ public class ContextImpl implements Context {
         if (filter.agentFilter != null) {
             return filter.agentFilter;
         }
+        else if (filter.pilotAbandonedCallFilter != null) {
+            return filter.pilotAbandonedCallFilter;
+        }
         else {
             return filter.pilotFilter;
         }
@@ -55,10 +60,13 @@ public class ContextImpl implements Context {
     @Override
     public void setFilter(Filter filter) {
         if (filter instanceof AgentFilter) {
-            this.filter = new StatsFilter((AgentFilterImpl)filter, null);
+            this.filter = new StatsFilter((AgentFilterImpl)filter, null, null);
         }
         else if (filter instanceof PilotFilter) {
-            this.filter = new StatsFilter(null, (PilotFilterImpl)filter);   
+            this.filter = new StatsFilter(null, (PilotFilterImpl)filter, null);
+        }
+        else if (filter instanceof PilotAbandonedCallsFilter) {
+            this.filter = new StatsFilter(null, null, (PilotAbandonedCallsFilterImpl)filter);
         }
         else {
             throw new IllegalArgumentException("Invalid filter type");
