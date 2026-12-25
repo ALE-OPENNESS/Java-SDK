@@ -31,11 +31,8 @@ import java.security.cert.X509Certificate;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
-import javax.net.ssl.HostnameVerifier;
-import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLEngine;
-import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509ExtendedTrustManager;
 
@@ -62,6 +59,9 @@ public class HttpClientBuilder {
 	    	if (logger.isDebugEnabled()) {
 	    		logger.debug("sendAsync: {}", request);
 	    	}
+	    	if (!isSecured(request)) {
+	    		return CompletableFuture.failedFuture(notSecured(request));
+	    	}
 
 			return this.httpClient.sendAsync(request, responseBodyHandler);
 		}
@@ -69,12 +69,31 @@ public class HttpClientBuilder {
 		@Override
 		public <T> HttpResponse<T> send(HttpRequest request, BodyHandler<T> responseBodyHandler)
 				throws IOException, InterruptedException {
+			if (!isSecured(request)) {
+				throw notSecured(request);
+			}
 			return httpClient.send(request, responseBodyHandler);
+		}
+
+		private static boolean isSecured(HttpRequest request) {
+			return "https".equalsIgnoreCase(request.uri().getScheme());
+		}
+
+		private static IOException notSecured(HttpRequest request) {
+			return new IOException("Unsupported protocol: " + request.uri().getScheme());
 		}
 	}
 	
 	
+	final static Logger logger = LoggerFactory.getLogger(HttpClientBuilder.class);
+
 	static final String DISABLE_SSL = "o2g.disable.ssl";
+
+	/** The property is set without value, or to true. */
+	static boolean isSslDisabled() {
+		String value = System.getProperty(DISABLE_SSL);
+		return (value != null) && (value.isEmpty() || Boolean.parseBoolean(value));
+	}
 
 	private static HttpClientBuilder instance = null;
 
@@ -152,22 +171,13 @@ public class HttpClientBuilder {
 		    builder.executor(executorService);
 		}
 
-		if (System.getProperty(DISABLE_SSL) != null) {
+		if (isSslDisabled()) {
+			logger.warn("TLS certificate validation is disabled by {}. Do not use this in production.", DISABLE_SSL);
 
 			// Initialize SSL
-			SSLContext sc = SSLContext.getInstance("TLSv1.2");
+			SSLContext sc = SSLContext.getInstance("TLS");
 
 			sc.init(null, getPermissiveTrustManager(), new java.security.SecureRandom());
-			HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
-
-			// Install the all-trusting host verifier
-			HttpsURLConnection.setDefaultHostnameVerifier(new HostnameVerifier() {
-                @Override
-                public boolean verify(String hostname, SSLSession session) {
-                    return true;
-                }
-            });
-
             builder = builder.sslContext(sc);
 		}
 

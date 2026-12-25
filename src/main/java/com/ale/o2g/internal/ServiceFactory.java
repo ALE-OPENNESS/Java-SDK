@@ -82,6 +82,7 @@ import com.ale.o2g.internal.types.SessionInfo;
 import com.ale.o2g.internal.util.EventListenersMap;
 import com.ale.o2g.internal.util.HttpClientBuilder;
 import com.ale.o2g.internal.util.HttpClientWrapper;
+import com.ale.o2g.internal.util.URIBuilder;
 import com.ale.o2g.types.Host;
 import com.ale.o2g.types.ServerInfo;
 
@@ -226,10 +227,10 @@ public class ServiceFactory {
 
 		// And initialize the authentication URL received
 		if (accessMode == AccessMode.Private) {
-			servicesUri.put(Service.Authentication, URI.create(version.getInternalUrl()));
+			servicesUri.put(Service.Authentication, URIBuilder.createHttps(version.getInternalUrl()));
 		}
 		else {
-			servicesUri.put(Service.Authentication, URI.create(version.getPublicUrl()));
+			servicesUri.put(Service.Authentication, URIBuilder.createHttps(version.getPublicUrl()));
 		}
 
 		return descriptor.getServerInfo();
@@ -367,10 +368,10 @@ public class ServiceFactory {
 
 	public void setSessionsUri(String privateUrl, String publicUrl) {
 		if (accessMode == AccessMode.Private) {
-			servicesUri.put(Service.Sessions, URI.create(privateUrl));
+			servicesUri.put(Service.Sessions, URIBuilder.createHttps(privateUrl));
 		}
 		else {
-			servicesUri.put(Service.Sessions, URI.create(publicUrl));
+			servicesUri.put(Service.Sessions, URIBuilder.createHttps(publicUrl));
 		}
 	}
 
@@ -396,16 +397,16 @@ public class ServiceFactory {
 
 			if (!servicesUri.containsKey(serviceName)) {
 				if (service.getRelativeUrl().startsWith("/telephony")) {
-					servicesUri.put(serviceName, URI.create(baseUrl + "/telephony"));
+					servicesUri.put(serviceName, URIBuilder.createHttps(baseUrl + "/telephony"));
 				}
 				else {
-					servicesUri.put(serviceName, URI.create(baseUrl + service.getRelativeUrl()));
+					servicesUri.put(serviceName, URIBuilder.createHttps(baseUrl + service.getRelativeUrl()));
 				}
 			}
 		}
 
 		// Add maintenance service
-		servicesUri.put(Service.Maintenance, URI.create(baseUrl + "/system"));
+		servicesUri.put(Service.Maintenance, URIBuilder.createHttps(baseUrl + "/system"));
 	}
 	
 	public void shutdown() {

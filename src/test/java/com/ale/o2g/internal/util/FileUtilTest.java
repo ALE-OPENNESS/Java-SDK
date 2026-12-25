@@ -19,6 +19,12 @@
 
 package com.ale.o2g.internal.util;
 
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
@@ -176,5 +182,32 @@ class FileUtilTest {
         Path result = FileUtil.withTimestamp(DIRECTORY, "report.csv");
 
         assertNotNull(result);
+    }
+
+    @Test
+    @DisplayName("withTimestamp() — the result never leaves the directory")
+    void withTimestamp_ignoresTheDirectoriesOfTheName() {
+        for (String name : new String[] { "../report.csv", "..\\..\\report.csv", "/etc/report.csv", "a/b/report.csv" }) {
+            Path result = FileUtil.withTimestamp(DIRECTORY, name);
+            assertEquals(DIRECTORY, result.getParent());
+            assertTrue(result.getFileName().toString().startsWith("report-"));
+        }
+        assertThrows(IllegalArgumentException.class, () -> FileUtil.withTimestamp(DIRECTORY, "reports/.."));
+        assertThrows(IllegalArgumentException.class, () -> FileUtil.withTimestamp(DIRECTORY, "reports/"));
+    }
+
+    @Test
+    @DisplayName("copy() — an existing file is only replaced on demand")
+    void copy_existingFile(@TempDir Path dir) throws Exception {
+        Path source = Files.writeString(dir.resolve("source"), "new");
+        Path existing = Files.writeString(dir.resolve("message.wav"), "old");
+
+        assertEquals(dir.resolve("message (1).wav"), FileUtil.copy(source, existing, false));
+        assertEquals(dir.resolve("message (2).wav"), FileUtil.copy(source, existing, false));
+        assertEquals("new", Files.readString(dir.resolve("message (2).wav")));
+        assertEquals("old", Files.readString(existing));
+
+        assertEquals(existing, FileUtil.copy(source, existing, true));
+        assertEquals("new", Files.readString(existing));
     }
 }

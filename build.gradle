@@ -18,6 +18,8 @@
 **/
 import static org.gradle.external.javadoc.JavadocMemberLevel.*
 
+import java.time.Duration
+
 plugins {
     id 'java-library'
     id 'maven-publish'
@@ -45,10 +47,10 @@ dependencies {
     implementation 'com.google.code.gson:gson:2.10.1'
     implementation 'org.slf4j:slf4j-api:2.0.13'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
-	testImplementation("org.mockito:mockito-core:5.5.0")
-    testImplementation("org.mockito:mockito-junit-jupiter:5.5.0")
-   	testImplementation 'com.jayway.jsonpath:json-path:2.8.0'
-   	testImplementation("ch.qos.logback:logback-classic:1.4.11")
+	testImplementation("org.mockito:mockito-core:5.25.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.25.0")
+   	testImplementation 'com.jayway.jsonpath:json-path:2.10.0'
+   	testImplementation("ch.qos.logback:logback-classic:1.6.10")
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }
@@ -61,6 +63,9 @@ java {
 
 test {
     useJUnitPlatform()
+    // A blocked test, or a blocked @BeforeEach, must fail instead of hanging the build
+    systemProperty 'junit.jupiter.execution.timeout.default', '60 s'
+    timeout = Duration.ofMinutes(10)
 }
 
 javadoc {

@@ -18,7 +18,12 @@
 */
 package com.ale.o2g.internal.util;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -27,8 +32,53 @@ import java.time.format.DateTimeFormatter;
  */
 public class FileUtil {
 
+    /**
+     * Returns the last part of a file name received from the server, so that it can not
+     * designate another directory.
+     */
+    static String baseName(String fileName) {
+        String name = fileName.substring(Math.max(fileName.lastIndexOf('/'), fileName.lastIndexOf('\\')) + 1).trim();
+        if (name.isEmpty() || name.equals(".") || name.equals("..")) {
+            throw new IllegalArgumentException("Invalid file name.");
+        }
+        return name;
+    }
+
+    /**
+     * Copies a file, with the default access rights of the directory. Without the replace
+     * option, a number is added to the name if the destination already exists.
+     *
+     * @return the file written
+     */
+    public static Path copy(Path source, Path destination, boolean replace) throws IOException {
+        if (replace) {
+            try (OutputStream out = Files.newOutputStream(destination)) {
+                Files.copy(source, out);
+            }
+            return destination;
+        }
+
+        String fileName = destination.getFileName().toString();
+        int dotIndex = fileName.lastIndexOf('.');
+        String name = (dotIndex <= 0) ? fileName : fileName.substring(0, dotIndex);
+        String extension = (dotIndex <= 0) ? "" : fileName.substring(dotIndex);
+
+        Path target = destination;
+        for (int i = 1;; i++) {
+            try (OutputStream out = Files.newOutputStream(target, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+                Files.copy(source, out);
+                return target;
+            }
+            catch (FileAlreadyExistsException e) {
+                target = destination.resolveSibling(String.format("%s (%d)%s", name, i, extension));
+            }
+        }
+    }
+
     public static Path withTimestamp(Path directory, String fileName) {
         
+        fileName = baseName(fileName);
+
         // Split name and extension
         int dotIndex = fileName.lastIndexOf('.');
         String name = (dotIndex == -1) ? fileName : fileName.substring(0, dotIndex);

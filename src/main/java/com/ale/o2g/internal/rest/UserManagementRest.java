@@ -117,7 +117,7 @@ public class UserManagementRest extends AbstractRESTService implements UserManag
     		logger.debug("getUser() called with: loginName={}", loginName);
     	}
     	
-        URI uriGet = URIBuilder.appendPath(uri, AssertUtil.requireNotEmpty(loginName, "loginName"));
+        URI uriGet = URIBuilder.appendPath(uri, URIBuilder.pathSegment(AssertUtil.requireNotEmpty(loginName, "loginName")));
 
         HttpRequest request = HttpUtil.GET(uriGet);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -180,7 +180,7 @@ public class UserManagementRest extends AbstractRESTService implements UserManag
     		logger.debug("deleteUser() called with: loginName={}", loginName);
     	}
 
-    	URI uriDelete = URIBuilder.appendPath(uri, AssertUtil.requireNotEmpty(loginName, "loginName"));
+    	URI uriDelete = URIBuilder.appendPath(uri, URIBuilder.pathSegment(AssertUtil.requireNotEmpty(loginName, "loginName")));
 
         HttpRequest request = HttpUtil.DELETE(uriDelete);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());

@@ -26,7 +26,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -42,6 +41,7 @@ import org.slf4j.LoggerFactory;
 import com.ale.o2g.O2GRuntimeException;
 import com.ale.o2g.internal.util.AnnotationExclusionStrategy;
 import com.ale.o2g.internal.util.FileDownloader;
+import com.ale.o2g.internal.util.FileUtil;
 import com.ale.o2g.internal.util.HttpClientWrapper;
 import com.ale.o2g.types.RestErrorInfo;
 import com.google.gson.Gson;
@@ -180,16 +180,14 @@ public abstract class AbstractRESTService {
             
             if (isSucceeded(httpResponse.statusCode())) {
                 lastError = Optional.empty();                
-                if (logger.isDebugEnabled()) {
-                	logger.debug("Request succeeded: {} - Result body : {}", httpResponse.statusCode(), body);
-                }
+                logger.debug("Request succeeded: {}", httpResponse.statusCode());
+                logger.trace("Result body : {}", body);
                 
                 return gson.fromJson(body, objClass);
             }
             else {
-                if (logger.isDebugEnabled()) {
-                	logger.debug("Request failed: {} - Result body : {}", httpResponse.statusCode(), body);
-                }
+                logger.debug("Request failed: {}", httpResponse.statusCode());
+                logger.trace("Result body : {}", body);
 
                 try {
                 	RestErrorInfo errorInfo = gson.fromJson(body, RestErrorInfo.class);
@@ -279,27 +277,18 @@ public abstract class AbstractRESTService {
                 // Get the downloaded file location
                 Path fileDownloaded = httpResponse.body();
                 if (wavPath != null) {
-                    // Normally the file has been downloaded at the right location
-                    return fileDownloaded;
+                    return FileUtil.copy(fileDownloaded, Path.of(wavPath), true);
                 }
                 else {
                     // Try to get the file in the Content-Disposition header. If there is no such
-                    // header
-                    // use the generated name, copy it under the download directory
-                    Path downloadDirectory = Path.of(System.getProperty("user.home"), "Downloads");
-                    Path destination;
-
-                    String dispoFilename = getFilename(httpResponse.headers());
-                    if (dispoFilename != null) {
-                        destination = Path.of(downloadDirectory.toString(), dispoFilename);
+                    // header, use the generated name. Copy it under the download directory
+                    Path downloadDirectory = Files.createDirectories(Path.of(System.getProperty("user.home"), "Downloads"));
+                    String fileName = getFilename(httpResponse.headers());
+                    if (fileName == null) {
+                        fileName = fileDownloaded.getFileName().toString();
                     }
-                    else {
-                        destination = Path.of(downloadDirectory.toString(), fileDownloaded.getFileName().toString());
-                    }
-
-                    return Files.copy(fileDownloaded, destination, StandardCopyOption.REPLACE_EXISTING);
+                    return FileUtil.copy(fileDownloaded, downloadDirectory.resolve(fileName), false);
                 }
-
             }
             else {
                 return null;
@@ -342,16 +331,6 @@ public abstract class AbstractRESTService {
                 filenameParam = dispoHeader.substring(n, n + semi);
             }
 
-            // strip all but the last path segment
-            int x = filenameParam.lastIndexOf("/");
-            if (x != -1) {
-                filenameParam = filenameParam.substring(x + 1);
-            }
-            x = filenameParam.lastIndexOf("\\");
-            if (x != -1) {
-                filenameParam = filenameParam.substring(x + 1);
-            }
-
             filenameParam = filenameParam.trim();
 
             if (filenameParam.startsWith("\"")) { // quoted-string
@@ -364,6 +343,16 @@ public abstract class AbstractRESTService {
                 if (filenameParam.contains(" ")) { // space disallowed
                     return null;
                 }
+            }
+
+            // strip all but the last path segment
+            int x = filenameParam.lastIndexOf("/");
+            if (x != -1) {
+                filenameParam = filenameParam.substring(x + 1);
+            }
+            x = filenameParam.lastIndexOf("\\");
+            if (x != -1) {
+                filenameParam = filenameParam.substring(x + 1);
             }
 
             if (PROHIBITED.contains(filenameParam)) {

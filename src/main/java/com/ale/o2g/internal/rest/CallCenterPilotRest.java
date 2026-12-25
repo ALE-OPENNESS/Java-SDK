@@ -53,7 +53,7 @@ public class CallCenterPilotRest extends AbstractRESTService implements CallCent
     		logger.debug("monitorStart() called with: pilotNumber={}", pilotNumber);
     	}
         
-        URI uriPost = URIBuilder.appendPath(uri, AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"));
+        URI uriPost = URIBuilder.appendPath(uri, URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")));
         
         HttpRequest request = HttpUtil.POST(uriPost);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -71,7 +71,7 @@ public class CallCenterPilotRest extends AbstractRESTService implements CallCent
     		logger.debug("monitorStop() called with: pilotNumber={}", pilotNumber);
     	}
 
-    	URI uriDelete = URIBuilder.appendPath(uri, AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"));
+    	URI uriDelete = URIBuilder.appendPath(uri, URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")));
         
         HttpRequest request = HttpUtil.DELETE(uriDelete);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());

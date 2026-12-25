@@ -72,7 +72,7 @@ public class SubscriptionsRest  extends AbstractRESTService implements ISubscrip
     	}
 
 		HttpRequest request = HttpRequest.newBuilder()
-				.uri(URIBuilder.appendPath(uri, subscriptionId))
+				.uri(URIBuilder.appendPath(uri, URIBuilder.pathSegment(subscriptionId)))
 				.DELETE()
 				.build();
         

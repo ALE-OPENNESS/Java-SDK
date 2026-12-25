@@ -155,4 +155,14 @@ class UsersRestTest extends AbstractRestServiceTest<UsersRest> {
         service.getLogins(null, false, true);
         assertCalledWith(GET, "https://o2g/rest/api/logins?onlyWithExtLogin");
     }
+
+    @Test
+    void testLoginNameIsEncoded() throws Exception {
+
+        defineResponse(200, "{}");
+
+        service.getByLoginName("../telephony?x=y");
+
+        assertCalledWith(GET, "/..%2Ftelephony%3Fx%3Dy");
+    }
 }

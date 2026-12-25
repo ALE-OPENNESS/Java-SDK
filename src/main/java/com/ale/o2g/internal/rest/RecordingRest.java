@@ -71,7 +71,7 @@ public class RecordingRest extends AbstractRESTService implements RecordingServi
     @Override
     public RecordedDevice getRecordedDeviceInfo(String deviceId, String loginName) {
 
-        URI uriGet = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"));
+        URI uriGet = URIBuilder.appendPath(uri, "devices", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(deviceId, "deviceId")));
 
         HttpRequest request = HttpUtil.GET(uriGet);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -88,7 +88,7 @@ public class RecordingRest extends AbstractRESTService implements RecordingServi
     public RecordedDevice startRecording(String deviceId, String callRef, RecordingStartType startType,
             String loginName) {
 
-        URI uriPost = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"), "start");
+        URI uriPost = URIBuilder.appendPath(uri, "devices", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(deviceId, "deviceId")), "start");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -110,7 +110,7 @@ public class RecordingRest extends AbstractRESTService implements RecordingServi
     @Override
     public RecordedDevice pauseRecording(String deviceId, String callRef, String loginName) {
 
-        URI uriPost = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"), "pause");
+        URI uriPost = URIBuilder.appendPath(uri, "devices", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(deviceId, "deviceId")), "pause");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -129,7 +129,7 @@ public class RecordingRest extends AbstractRESTService implements RecordingServi
 
     @Override
     public RecordedDevice resumeRecording(String deviceId, String callRef, String loginName) {
-        URI uriPost = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"), "resume");
+        URI uriPost = URIBuilder.appendPath(uri, "devices", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(deviceId, "deviceId")), "resume");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }

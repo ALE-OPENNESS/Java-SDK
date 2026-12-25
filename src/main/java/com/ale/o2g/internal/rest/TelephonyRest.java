@@ -225,7 +225,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("getCall() called with: callRef={}, loginName={}", callRef, loginName);
         }
 
-        URI uriGet = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"));
+        URI uriGet = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")));
         if (loginName != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "loginName", loginName);
         }
@@ -361,11 +361,8 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
 
         String json = gson.toJson(new MakeCallRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"),
                 AssertUtil.requireNotEmpty(callee, "callee"), autoAnswer, false, null, pin, secretCode, null, null, null));
-        
-    	if (logger.isDebugEnabled()) {
-    		logger.debug("Request=: {}", json);
-    	}
 
+        // The request is not logged: it contains the pin and the secret code
         HttpRequest request = HttpUtil.POST(uriPost, json);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
         return isSucceeded(response);
@@ -423,7 +420,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("alternate() called with: callRef={}, deviceId={}", callRef, deviceId);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "alternate");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "alternate");
 
         String json = gson.toJson(new DeviceIdRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId")));
         
@@ -442,7 +439,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("answer() called with: callRef={}, deviceId={}", callRef, deviceId);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "answer");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "answer");
 
         String json = gson.toJson(new DeviceIdRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId")));
         
@@ -472,7 +469,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             AssertUtil.requireNotNull(correlatorData, "correlatorData");
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "attachdata");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "attachdata");
 
         String json = gson.toJson(
                 new SendAssociatedDataRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"), correlatorData, callProfile));
@@ -493,7 +490,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
                     callRef, transferTo, anonymous, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "blindtransfer");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "blindtransfer");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -533,7 +530,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("callback() called with: callRef={}, loginName={}", callRef, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "callback");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "callback");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -558,7 +555,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("getLegs() called with: callRef={}, loginName={}", callRef, loginName);
         }
 
-        URI uriGet = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "deviceLegs");
+        URI uriGet = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "deviceLegs");
         if (loginName != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "loginName", loginName);
         }
@@ -589,8 +586,8 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("getLeg() called with: callRef={}, legId={}, loginName={}", callRef, legId, loginName);
         }
 
-        URI uriGet = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "deviceLegs",
-                AssertUtil.requireNotEmpty(legId, "legId"));
+        URI uriGet = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "deviceLegs",
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(legId, "legId")));
 
         if (loginName != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "loginName", loginName);
@@ -617,7 +614,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("dropme() called with: callRef={}, loginName={}", callRef, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "dropme");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "dropme");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -642,7 +639,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("hold() called with: callRef={}, deviceId={}, loginName={}", callRef, deviceId, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "hold");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "hold");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -673,7 +670,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("merge() called with: callRef={}, heldCallRef={}, loginName={}", callRef, heldCallRef, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "merge");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "merge");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -704,7 +701,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("overflowToVoiceMail() called with: callRef={}, loginName={}", callRef, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "overflowToVoiceMail");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "overflowToVoiceMail");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -760,7 +757,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("park() called with: callRef={}, parkTo={}, loginName={}", callRef, parkTo, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "park");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "park");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -800,7 +797,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("getParticipants() called with: callRef={}, loginName={}", callRef, loginName);
         }
 
-        URI uriGet = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "participants");
+        URI uriGet = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "participants");
         if (loginName != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "loginName", loginName);
         }
@@ -831,8 +828,8 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("getParticipant() called with: callRef={}, participantId={}, loginName={}", callRef, participantId, loginName);
         }
 
-        URI uriGet = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "participants",
-                AssertUtil.requireNotEmpty(participantId, "participantId"));
+        URI uriGet = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "participants",
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(participantId, "participantId")));
         if (loginName != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "loginName", loginName);
         }
@@ -858,8 +855,8 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("dropParticipant() called with: callRef={}, participantId={}, loginName={}", callRef, participantId, loginName);
         }
 
-        URI uriDelete = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"),
-                "participants", AssertUtil.requireNotEmpty(participantId, "participantId"));
+        URI uriDelete = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")),
+                "participants", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(participantId, "participantId")));
         if (loginName != null) {
             uriDelete = URIBuilder.appendQuery(uriDelete, "loginName", loginName);
         }
@@ -885,7 +882,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
                     callRef, deviceId, enquiryCallRef, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "reconnect");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "reconnect");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -917,7 +914,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("doRecordAction() called with: callRef={}, action={}, loginName={}", callRef, action, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "recording");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "recording");
         
         uriPost = URIBuilder.appendQuery(uriPost, "action", AssertUtil.requireNotNull(action, "action").toString().toLowerCase());
         
@@ -946,7 +943,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
                     callRef, redirectTo, anonymous, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "redirect");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "redirect");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -986,7 +983,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("retrieve() called with: callRef={}, deviceId={}, loginName={}", callRef, deviceId, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "retrieve");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "retrieve");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -1017,7 +1014,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("sendDtmf() called with: callRef={}, deviceId={}, number={}", callRef, deviceId, number);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "sendDtmf");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "sendDtmf");
 
         String json = gson.toJson(new SendDtmfRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"),
                 AssertUtil.requireNotEmpty(number, "number")));
@@ -1037,7 +1034,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("sendAccountInfo() called with: callRef={}, deviceId={}, accountInfo={}", callRef, deviceId, accountInfo);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "sendaccountinfo");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "sendaccountinfo");
 
         String json = gson.toJson(new SendAccountInfoRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"),
                 AssertUtil.requireNotEmpty(accountInfo, "accountInfo")));
@@ -1057,7 +1054,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("transfer() called with: callRef={}, heldCallRef={}, loginName={}", callRef, heldCallRef, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "transfer");
+        URI uriPost = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")), "transfer");
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -1175,7 +1172,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("getDeviceState() called with: deviceId={}, loginName={}", deviceId, loginName);
         }
 
-        URI uriGet = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"));
+        URI uriGet = URIBuilder.appendPath(uri, "devices", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(deviceId, "deviceId")));
         if (loginName != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "loginName", loginName);
         }
@@ -1202,7 +1199,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
                     deviceId, otherCallRef, otherPhoneNumber, autoAnswer);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"), "pickup");
+        URI uriPost = URIBuilder.appendPath(uri, "devices", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(deviceId, "deviceId")), "pickup");
 
         String json = gson.toJson(new PickupRequest(AssertUtil.requireNotEmpty(otherCallRef, "otherCallRef"),
                 AssertUtil.requireNotEmpty(otherPhoneNumber, "otherPhoneNumber"), autoAnswer));
@@ -1232,7 +1229,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("intrusion() called with: deviceId={}", deviceId);
         }
         
-        URI uriPost = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"),
+        URI uriPost = URIBuilder.appendPath(uri, "devices", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(deviceId, "deviceId")),
 				"intrusion");
 		HttpRequest request = HttpUtil.POST(uriPost);
 		CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -1245,7 +1242,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("toggleInterphony() called with: deviceId={}", deviceId);
         }
 
-        URI uriPut = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"), "ithmicro");
+        URI uriPut = URIBuilder.appendPath(uri, "devices", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(deviceId, "deviceId")), "ithmicro");
 
         HttpRequest request = HttpUtil.PUT(uriPut);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -1263,7 +1260,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("unPark() called with: unParkFrom={}, deviceId={}", unParkFrom, deviceId);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"), "unpark");
+        URI uriPost = URIBuilder.appendPath(uri, "devices", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(deviceId, "deviceId")), "unpark");
 
         HttpRequest request;
         if (unParkFrom == null) {
@@ -1365,7 +1362,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("addMeToHuntingGroup() called with: hgNumber={}, loginName={}", hgNumber, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "huntingGroupMember", AssertUtil.requireNotEmpty(hgNumber, "hgNumber"));
+        URI uriPost = URIBuilder.appendPath(uri, "huntingGroupMember", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(hgNumber, "hgNumber")));
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -1408,7 +1405,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("removeMeFromHuntingGroup() called with: hgNumber={}, loginName={}", hgNumber, loginName);
         }
 
-        URI uriDelete = URIBuilder.appendPath(uri, "huntingGroupMember", AssertUtil.requireNotEmpty(hgNumber, "hgNumber"));
+        URI uriDelete = URIBuilder.appendPath(uri, "huntingGroupMember", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(hgNumber, "hgNumber")));
         if (loginName != null) {
             uriDelete = URIBuilder.appendQuery(uriDelete, "loginName", loginName);
         }
@@ -1648,7 +1645,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
         }
 
 		URI uriDelete = URIBuilder.appendPath(uri, "incomingCallbacks",
-				AssertUtil.requireNotEmpty(callbackId, "callbackId"));
+				URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callbackId, "callbackId")));
 		if (loginName != null) {
 			uriDelete = URIBuilder.appendQuery(uriDelete, "loginName", loginName);
 		}
@@ -1673,7 +1670,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("release() called with: callRef={}, loginName={}", callRef, loginName);
         }
 
-		URI uriDelete = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"));
+		URI uriDelete = URIBuilder.appendPath(uri, "calls", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(callRef, "callRef")));
 		if (loginName != null) {
 			uriDelete = URIBuilder.appendQuery(uriDelete, "loginName", loginName);
 		}
@@ -1699,7 +1696,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
         }
 
         URI uriPost = URIBuilder.appendPath(uri, "pilots", String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")),
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"), "transferInfo");
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")), "transferInfo");
 
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
@@ -1728,7 +1725,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
         }
 
         URI uriPost = URIBuilder.appendPath(uri, "pilots", String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")),
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"), "transferInfo");
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")), "transferInfo");
 
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
@@ -1750,7 +1747,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
         }
 
         URI uriPost = URIBuilder.appendPath(uri, "pilots", String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")),
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"), "transferInfo");
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")), "transferInfo");
 
         String json = gson.toJson(PilotQueryParam.of(pilotTransferQueryParam));
         
@@ -1861,7 +1858,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             logger.debug("{}() called with: deviceId={}", action, deviceId);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"), action);
+        URI uriPost = URIBuilder.appendPath(uri, "devices", URIBuilder.pathSegment(AssertUtil.requireNotEmpty(deviceId, "deviceId")), action);
 
         HttpRequest request = HttpUtil.POST(uriPost);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());

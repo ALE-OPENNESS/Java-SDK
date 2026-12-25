@@ -19,6 +19,32 @@
 
 package com.ale.o2g.internal.rest;
 
+import org.junit.jupiter.api.io.TempDir;
+
+import java.util.zip.ZipOutputStream;
+
+import java.util.zip.ZipEntry;
+
+import java.util.concurrent.CompletableFuture;
+
+import java.nio.file.Path;
+
+import java.nio.file.Files;
+
+import java.net.http.HttpResponse;
+
+import java.net.http.HttpRequest;
+
+import java.lang.reflect.Method;
+
+import java.io.ByteArrayOutputStream;
+
+import static org.mockito.Mockito.when;
+
+import static org.mockito.Mockito.mock;
+
+import static org.mockito.ArgumentMatchers.any;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -118,7 +144,7 @@ class CallCenterStatisticsRestTest extends AbstractRestServiceTest<CallCenterSta
 
 		Context context = service.createContext(requester, "the label", "the description", filter);
 
-		assertRequest().method(POST).uri("/scope/john+doe/ctx").jsonBody(json -> {
+		assertRequest().method(POST).uri("/scope/john%20doe/ctx").jsonBody(json -> {
 	        json.assertValue("$.supervisorId", "john doe");
 	        json.assertValue("$.label", "the label");
 	        json.assertValue("$.description", "the description");
@@ -184,7 +210,7 @@ class CallCenterStatisticsRestTest extends AbstractRestServiceTest<CallCenterSta
 		RequesterImpl requester = new RequesterImpl("john doe", Language.EN, ZoneOffset.UTC);
 		boolean result = service.deleteContexts(requester);
 
-		assertCalledWith(DELETE, "/scope/john+doe/ctx");
+		assertCalledWith(DELETE, "/scope/john%20doe/ctx");
 		assertTrue(result);
 	}
 	
@@ -206,7 +232,7 @@ class CallCenterStatisticsRestTest extends AbstractRestServiceTest<CallCenterSta
 		RequesterImpl requester = new RequesterImpl("john doe", Language.EN, ZoneOffset.UTC);
 		Collection<Context> contexts = service.getContexts(requester);
 
-		assertCalledWith(GET, "/scope/john+doe/ctx");
+		assertCalledWith(GET, "/scope/john%20doe/ctx");
 		assertNotNull(contexts);
 		assertEquals(1, contexts.size());
 	}	
@@ -228,7 +254,7 @@ class CallCenterStatisticsRestTest extends AbstractRestServiceTest<CallCenterSta
 		RequesterImpl requester = new RequesterImpl("john doe", Language.EN, ZoneOffset.UTC);
 		Context context = service.getContext(requester, "abc-ctx");
 
-		assertCalledWith(GET, "/scope/john+doe/ctx/abc-ctx");
+		assertCalledWith(GET, "/scope/john%20doe/ctx/abc-ctx");
 		assertNotNull(context);
 		assertEquals("the Label", context.getLabel());
 	}	
@@ -794,5 +820,41 @@ class CallCenterStatisticsRestTest extends AbstractRestServiceTest<CallCenterSta
 	    String str = report.toString();
 	    assertTrue(str.contains("myReport"));
 	    assertTrue(str.contains("my description"));
-	}	
+	}
+
+    private CompletableFuture<Path> download(int status, byte[] body, Path directory) throws Exception {
+        HttpResponse<byte[]> response = mock(HttpResponse.class);
+        when(response.statusCode()).thenReturn(status);
+        when(response.body()).thenReturn(body);
+        when(httpClientMock.sendAsync(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenAnswer(i -> CompletableFuture.completedFuture(response));
+
+        Method method = CallCenterStatisticsRest.class.getDeclaredMethod("downloadFile", String.class, Path.class,
+                CompletableFuture.class);
+        method.setAccessible(true);
+        CompletableFuture<Path> promise = new CompletableFuture<>();
+        method.invoke(service, "/stats.zip", directory, promise);
+        return promise;
+    }
+
+    @Test
+    void testDownloadedFileStaysInTheDirectory(@TempDir Path dir) throws Exception {
+        ByteArrayOutputStream zip = new ByteArrayOutputStream();
+        try (ZipOutputStream out = new ZipOutputStream(zip)) {
+            out.putNextEntry(new ZipEntry("../stats.csv"));
+            out.write(1);
+        }
+        Path directory = dir.resolve("reports");
+
+        Path file = download(200, zip.toByteArray(), directory).get();
+
+        assertEquals(directory, file.getParent());
+        assertTrue(Files.exists(file));
+    }
+
+    @Test
+    void testDownloadFailureCompletesThePromise(@TempDir Path dir) throws Exception {
+        assertTrue(download(404, "{}".getBytes(), dir).isCompletedExceptionally());
+        assertTrue(download(200, "not a zip".getBytes(), dir).isCompletedExceptionally());
+    }
 }

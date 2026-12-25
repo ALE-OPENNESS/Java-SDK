@@ -19,6 +19,14 @@
 
 package com.ale.o2g.internal.rest;
 
+import ch.qos.logback.classic.spi.ILoggingEvent;
+
+import ch.qos.logback.classic.Level;
+
+import com.ale.o2g.test.LogCaptor;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Collection;
@@ -1452,4 +1460,24 @@ class TelephonyRestFullTest extends AbstractRestServiceTest<TelephonyRest> {
 	void testAttachNothing() {
 		assertThrows(IllegalArgumentException.class, () -> service.attachData("abcdef1234", "12000", null, null));
 	}
+
+    @Test
+    void testMakePrivateCallDoesNotLogTheCodes() throws Exception {
+
+        defineResponse(200, "");
+        LogCaptor logs = LogCaptor.forClass(TelephonyRest.class);
+        logs.setLevel(Level.TRACE);
+        try {
+            service.makePrivateCall("1000", "2000", true, "PIN4321", "SEC987");
+        }
+        finally {
+            logs.detach();
+        }
+
+        assertFalse(logs.getEvents().isEmpty());
+        for (ILoggingEvent event : logs.getEvents()) {
+            assertFalse(event.getFormattedMessage().contains("PIN4321"));
+            assertFalse(event.getFormattedMessage().contains("SEC987"));
+        }
+    }
 }

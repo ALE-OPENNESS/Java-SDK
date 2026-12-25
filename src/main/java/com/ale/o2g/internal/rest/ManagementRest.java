@@ -119,7 +119,7 @@ public class ManagementRest extends AbstractRESTService implements ManagementSer
 
         URI uriGet = URIBuilder.appendPath(uri, String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), "model");
         if (objectName != null) {
-            uriGet = URIBuilder.appendPath(uriGet, objectName);
+            uriGet = URIBuilder.appendPath(uriGet, URIBuilder.hierarchicalPath(objectName));
         }
 
         HttpRequest request = HttpUtil.GET(uriGet);
@@ -168,8 +168,8 @@ public class ManagementRest extends AbstractRESTService implements ManagementSer
         URI uriGet = URIBuilder.appendPath(uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "instances",
-                AssertUtil.requireNotEmpty(objectInstanceDefinition, "objectInstanceDefinition"),
-                AssertUtil.requireNotEmpty(objectId, "objectId"));
+                URIBuilder.hierarchicalPath(AssertUtil.requireNotEmpty(objectInstanceDefinition, "objectInstanceDefinition")),
+                URIBuilder.hierarchicalPath(AssertUtil.requireNotEmpty(objectId, "objectId")));
 
         if ((attributes != null) && (attributes.length() > 0)) {
             uriGet = URIBuilder.appendQuery(uriGet, "attributes", attributes);
@@ -210,7 +210,7 @@ public class ManagementRest extends AbstractRESTService implements ManagementSer
         URI uriGet = URIBuilder.appendPath(uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "instances",
-                AssertUtil.requireNotEmpty(objectInstanceDefinition, "objectInstanceDefinition"));
+                URIBuilder.hierarchicalPath(AssertUtil.requireNotEmpty(objectInstanceDefinition, "objectInstanceDefinition")));
         
         if (filter != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "filter", filter);
@@ -238,19 +238,19 @@ public class ManagementRest extends AbstractRESTService implements ManagementSer
             Collection<PbxAttribute> attributes) {
     	
 		if (logger.isDebugEnabled()) {
-			logger.debug("setObject() called with: nodeId={}, objectInstanceDefinition={}, objectId={}, attributes={}", 
-					nodeId, objectInstanceDefinition, objectId, attributes);
+			logger.debug("setObject() called with: nodeId={}, objectInstanceDefinition={}, objectId={}", 
+					nodeId, objectInstanceDefinition, objectId);
 		}
 
         URI uriPut = URIBuilder.appendPath(uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "instances",
-                AssertUtil.requireNotEmpty(objectInstanceDefinition, "objectInstanceDefinition"),
-                AssertUtil.requireNotEmpty(objectId, "objectId"));
+                URIBuilder.hierarchicalPath(AssertUtil.requireNotEmpty(objectInstanceDefinition, "objectInstanceDefinition")),
+                URIBuilder.hierarchicalPath(AssertUtil.requireNotEmpty(objectId, "objectId")));
 
         String json = gson.toJson(new O2GPbxAttributeList(attributes));
-    	if (logger.isDebugEnabled()) {
-    		logger.debug("Request=: {}", json);
+    	if (logger.isTraceEnabled()) {
+    		logger.trace("Request=: {}", json);
     	}
 
         HttpRequest request = HttpUtil.PUT(uriPut, json);
@@ -270,8 +270,8 @@ public class ManagementRest extends AbstractRESTService implements ManagementSer
 		URI uriDelete = URIBuilder.appendPath(uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "instances",
-                AssertUtil.requireNotEmpty(objectInstanceDefinition, "objectInstanceDefinition"),
-                AssertUtil.requireNotEmpty(objectId, "objectId"));
+                URIBuilder.hierarchicalPath(AssertUtil.requireNotEmpty(objectInstanceDefinition, "objectInstanceDefinition")),
+                URIBuilder.hierarchicalPath(AssertUtil.requireNotEmpty(objectId, "objectId")));
         
         if (forceDelete) {
             uriDelete = URIBuilder.appendQuery(uriDelete, "force"); 
@@ -292,18 +292,18 @@ public class ManagementRest extends AbstractRESTService implements ManagementSer
     public boolean createObject(int nodeId, String objectInstanceDefinition, Collection<PbxAttribute> attributes) {
     	
 		if (logger.isDebugEnabled()) {
-			logger.debug("createObject() called with: nodeId={}, objectInstanceDefinition={}, attributes={}", 
-					nodeId, objectInstanceDefinition, attributes);
+			logger.debug("createObject() called with: nodeId={}, objectInstanceDefinition={}", 
+					nodeId, objectInstanceDefinition);
 		}
 
         URI uriPost = URIBuilder.appendPath(uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "instances",
-                AssertUtil.requireNotEmpty(objectInstanceDefinition, "objectInstanceDefinition"));
+                URIBuilder.hierarchicalPath(AssertUtil.requireNotEmpty(objectInstanceDefinition, "objectInstanceDefinition")));
         
         String json = gson.toJson(new O2GPbxAttributeList(attributes));
-    	if (logger.isDebugEnabled()) {
-    		logger.debug("Request=: {}", json);
+    	if (logger.isTraceEnabled()) {
+    		logger.trace("Request=: {}", json);
     	}
 
         HttpRequest request = HttpUtil.POST(uriPost, json);

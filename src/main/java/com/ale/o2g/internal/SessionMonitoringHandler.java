@@ -18,10 +18,15 @@
 */
 package com.ale.o2g.internal;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.ale.o2g.Session;
 import com.ale.o2g.SessionMonitoringPolicy;
 
 public class SessionMonitoringHandler {
+
+    final static Logger logger = LoggerFactory.getLogger(SessionMonitoringHandler.class);
 
     private Session session;
     private SessionMonitoringPolicy sessionMonitoringPolicy;
@@ -42,6 +47,19 @@ public class SessionMonitoringHandler {
 
     public Session getSession() {
         return this.session;
+    }
+
+    /**
+     * Notifies the policy that an event could not be treated. The next events must still be
+     * received, so an exception raised by the policy itself is only logged.
+     */
+    public void signalEventException(Exception e) {
+        try {
+            sessionMonitoringPolicy.eventTreatmentException(e);
+        }
+        catch (RuntimeException policyException) {
+            logger.error("Exception raised by eventTreatmentException", policyException);
+        }
     }
 
     /**

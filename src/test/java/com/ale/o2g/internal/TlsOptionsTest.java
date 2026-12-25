@@ -76,6 +76,7 @@ class TlsOptionsTest {
     private static final List<String> requests = new CopyOnWriteArrayList<>();
     private static ExecutorService executor;
     private static HttpsServer server;
+    private static volatile String announcedScheme = "https";
     private static Path serverCertificate;
     private static Path otherCertificate;
 
@@ -133,11 +134,12 @@ class TlsOptionsTest {
         requests.add(path);
 
         String host = exchange.getRequestHeaders().getFirst("Host");
-        String base = "https://" + host + "/api/rest/1.0";
+        String origin = announcedScheme + "://" + host;
+        String base = origin + "/api/rest/1.0";
         String body = switch (path) {
         case "/api/rest" -> """
-                { "serverInfo": {}, "versions": [ { "id": "1.0", "status": "CURRENT", "internalUrl": "https://%s/auth" } ] }
-                """.formatted(host);
+                { "serverInfo": {}, "versions": [ { "id": "1.0", "status": "CURRENT", "internalUrl": "%s/auth" } ] }
+                """.formatted(origin);
         case "/auth" -> """
                 { "internalUrl": "%s/sessions", "loginName": "oxe1000" }
                 """.formatted(base);
@@ -146,8 +148,8 @@ class TlsOptionsTest {
                     { "serviceName": "Subscriptions", "relativeUrl": "/subscriptions" } ] }
                 """.formatted(base);
         case "/api/rest/1.0/subscriptions" -> """
-                { "status": "ACCEPTED", "subscriptionId": "1", "privatePollingUrl": "https://%s/poll" }
-                """.formatted(host);
+                { "status": "ACCEPTED", "subscriptionId": "1", "privatePollingUrl": "%s/poll" }
+                """.formatted(origin);
         case "/poll" -> "{\"eventName\":\"OnChannelInformation\",\"text\":\"ready\"}\n";
         default -> "{}";
         };
@@ -221,6 +223,18 @@ class TlsOptionsTest {
     @Test
     void testAllowSelfSigned() throws Exception {
         assertAccepted("127.0.0.1", TlsOptions.newBuilder().allowSelfSigned().build());
+    }
+
+    @Test
+    void testHttpUrlsAreSecured() throws Exception {
+        // The server only accepts TLS connections
+        announcedScheme = "http";
+        try {
+            assertAccepted("localhost", TlsOptions.newBuilder().caFile(serverCertificate).build());
+        }
+        finally {
+            announcedScheme = "https";
+        }
     }
 
     @Test

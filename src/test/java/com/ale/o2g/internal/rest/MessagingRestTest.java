@@ -19,6 +19,38 @@
 
 package com.ale.o2g.internal.rest;
 
+import org.junit.jupiter.api.io.TempDir;
+
+import java.util.concurrent.Flow;
+
+import java.util.concurrent.CompletableFuture;
+
+import java.util.Map;
+
+import java.util.List;
+
+import java.util.ArrayList;
+
+import java.nio.file.Files;
+
+import java.nio.ByteBuffer;
+
+import java.net.http.HttpResponse;
+
+import java.net.http.HttpRequest;
+
+import java.net.http.HttpHeaders;
+
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import static org.mockito.Mockito.when;
+
+import static org.mockito.Mockito.mock;
+
+import static org.mockito.ArgumentMatchers.any;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -184,5 +216,63 @@ class MessagingRestTest extends AbstractRestServiceTest<MessagingRest> {
 
         assertCalledWith(GET, "/VM4645_M/voicemails/v1");
         assertEquals(false, result);
+    }
+
+    /** Answers as the HTTP client: the body is written in the file of the body handler */
+    private List<Path> defineDownload(int status, String content, String contentDisposition) {
+        List<Path> temporaryFiles = new ArrayList<>();
+        when(httpClientMock.sendAsync(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenAnswer(i -> {
+            HttpHeaders headers = HttpHeaders.of((contentDisposition == null) ? Map.of()
+                    : Map.of("Content-Disposition", List.of(contentDisposition)), (a, b) -> true);
+            HttpResponse.ResponseInfo info = mock(HttpResponse.ResponseInfo.class);
+            HttpResponse.BodyHandler<Path> handler = i.getArgument(1);
+            HttpResponse.BodySubscriber<Path> subscriber = handler.apply(info);
+            subscriber.onSubscribe(mock(Flow.Subscription.class));
+            subscriber.onNext(List.of(ByteBuffer.wrap(content.getBytes())));
+            subscriber.onComplete();
+            Path file = subscriber.getBody().toCompletableFuture().get();
+            temporaryFiles.add(file);
+
+            HttpResponse<Path> response = mock(HttpResponse.class);
+            when(response.statusCode()).thenReturn(status);
+            when(response.body()).thenReturn(file);
+            when(response.headers()).thenReturn(headers);
+            return CompletableFuture.completedFuture(response);
+        });
+        return temporaryFiles;
+    }
+
+    @Test
+    void testDownloadVoiceMessageInFile(@TempDir Path dir) throws Exception {
+        Path destination = Files.writeString(dir.resolve("message.wav"), "old");
+
+        // The destination is kept if the download fails
+        List<Path> temporaryFiles = defineDownload(404, "error", null);
+        assertNull(service.downloadVoiceMessage("VM", "v1", destination.toString()));
+        assertEquals("old", Files.readString(destination));
+        assertFalse(Files.exists(temporaryFiles.get(0)));
+
+        temporaryFiles = defineDownload(200, "voice", null);
+        assertEquals(destination, service.downloadVoiceMessage("VM", "v1", destination.toString()));
+        assertEquals("voice", Files.readString(destination));
+        assertFalse(Files.exists(temporaryFiles.get(0)));
+    }
+
+    @Test
+    void testDownloadVoiceMessageInDownloads(@TempDir Path dir) throws Exception {
+        String home = System.getProperty("user.home");
+        System.setProperty("user.home", dir.toString());
+        try {
+            List<Path> temporaryFiles = defineDownload(200, "voice", "attachment; filename=\"../../message.wav\"");
+            Path downloads = dir.resolve("Downloads");
+            assertEquals(downloads.resolve("message.wav"), service.downloadVoiceMessage("VM", "v1", null));
+            assertEquals(downloads.resolve("message (1).wav"), service.downloadVoiceMessage("VM", "v1", null));
+            for (Path file : temporaryFiles) {
+                assertFalse(Files.exists(file));
+            }
+        }
+        finally {
+            System.setProperty("user.home", home);
+        }
     }
 }

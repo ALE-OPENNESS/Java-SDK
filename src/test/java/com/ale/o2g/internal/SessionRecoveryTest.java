@@ -174,6 +174,12 @@ class SessionRecoveryTest {
                 .build());
         endPoint.setSessionMonitoringPolicy(new DefaultSessionMonitoringPolicy() {
             @Override
+            public Behavior getBehaviorOnConnectFailure(Exception e) {
+                // The fake servers always answer: do not retry forever if they are broken
+                return new Abort();
+            }
+
+            @Override
             public void onSessionLost(String reason) {
                 lostReasons.add(reason);
                 lost.release();
@@ -200,8 +206,10 @@ class SessionRecoveryTest {
 
     @AfterEach
     void tearDown() throws Exception {
-        session.close();
         builderField().set(null, realBuilder);
+        if (session != null) {
+            session.close();
+        }
     }
 
     private void loseSession() throws InterruptedException {

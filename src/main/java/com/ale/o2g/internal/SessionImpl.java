@@ -57,6 +57,7 @@ import com.ale.o2g.internal.services.ISessions;
 import com.ale.o2g.internal.services.ISubscriptions;
 import com.ale.o2g.internal.types.SessionInfo;
 import com.ale.o2g.internal.types.SubscriptionResult;
+import com.ale.o2g.internal.util.URIBuilder;
 import com.ale.o2g.types.Account;
 
 public class SessionImpl implements Session {
@@ -335,10 +336,10 @@ public class SessionImpl implements Session {
                 else {
                     URI chunkUri;
                     if (serviceFactory.getAccessMode() == ServiceFactory.AccessMode.Private) {
-                        chunkUri = URI.create(subscriptionResult.getPrivatePollingUrl());
+                        chunkUri = URIBuilder.createHttps(subscriptionResult.getPrivatePollingUrl());
                     } 
                     else {
-                        chunkUri = URI.create(subscriptionResult.getPublicPollingUrl());
+                        chunkUri = URIBuilder.createHttps(subscriptionResult.getPublicPollingUrl());
                     }
                     chunkEventing = new EventSubscriptionManager(chunkUri,
                             serviceFactory.getSslContext(), subscription.getListeners(), sessionMonitoringHandler);

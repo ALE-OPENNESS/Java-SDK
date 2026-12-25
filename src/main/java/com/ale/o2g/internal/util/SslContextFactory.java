@@ -53,7 +53,7 @@ public class SslContextFactory {
         }
 
         if (options.isRejectInsecureEnvironment()) {
-            rejectProperty(HttpClientBuilder.DISABLE_SSL, System.getProperty(HttpClientBuilder.DISABLE_SSL) != null);
+            rejectProperty(HttpClientBuilder.DISABLE_SSL, HttpClientBuilder.isSslDisabled());
 
             // The JDK ignores any other value than an empty one or true
             String value = System.getProperty(DISABLE_HOSTNAME_VERIFICATION);

@@ -96,6 +96,52 @@ public class URIBuilder {
         }
     }
     
+    /**
+     * Encodes an identifier, so that it is always a single segment of a path.
+     *
+     * @param value the identifier
+     * @return the encoded segment
+     */
+    public static String pathSegment(String value) {
+        String segment = value.trim();
+        checkSegment(segment);
+        // URLEncoder is made for the queries: a space must not become a + in a path
+        return URLEncoder.encode(segment, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    /**
+     * Encodes a hierarchical identifier such as {@code Subscriber/35000}, whose '/' are kept.
+     *
+     * @param value the identifier
+     * @return the encoded path
+     */
+    public static String hierarchicalPath(String value) {
+        return Arrays.stream(value.trim().split("/", -1))
+                .map(URIBuilder::pathSegment)
+                .collect(Collectors.joining("/"));
+    }
+
+    private static void checkSegment(String segment) {
+        if (segment.equals(".") || segment.equals("..")) {
+            throw new IllegalArgumentException("\".\" and \"..\" are not valid identifiers.");
+        }
+    }
+
+    /**
+     * Creates the URI of a service from the URL given by the server. The connection is always
+     * secured, whatever the scheme of this URL.
+     *
+     * @param url the URL given by the server
+     * @return the https URI
+     */
+    public static URI createHttps(String url) {
+        if (!url.regionMatches(true, 0, "http:", 0, 5)) {
+            return URI.create(url);
+        }
+        // An explicit port 80 only makes sense for http: use the https default instead
+        return URI.create("https:" + url.substring(5).replaceFirst("^(//[^/?#]*):80(?=[/?#]|$)", "$1"));
+    }
+
     public static URI getBaseUri(URI uri) {
         
         int port = uri.getPort();

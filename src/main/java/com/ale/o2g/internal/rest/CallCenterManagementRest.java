@@ -97,7 +97,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"))
                 );
         
         HttpRequest request = HttpUtil.GET(uriGet);
@@ -118,7 +118,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri,
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")),
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"))
                 );
 
         String json = gson.toJson(PilotQueryParam.of(pilotTransferQueryParam));
@@ -143,7 +143,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")),
                 "calendar");
         
         HttpRequest request = HttpUtil.GET(uriGet);
@@ -163,7 +163,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")),
                 "calendar", "exception");
         
         HttpRequest request = HttpUtil.GET(uriGet);
@@ -184,7 +184,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")),
                 "calendar", "exception",
                 dateFormat.format(AssertUtil.requireNotNull(date, "date")),
                 "transitions");
@@ -211,7 +211,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")),
                 "calendar", "exception",
                 dateFormat.format(AssertUtil.requireNotNull(date, "date")),
                 "transitions",
@@ -234,7 +234,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")),
                 "calendar", "exception",
                 dateFormat.format(AssertUtil.requireNotNull(date, "date")),
                 "transitions",
@@ -261,7 +261,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")),
                 "calendar", "normal");
         
         HttpRequest request = HttpUtil.GET(uriGet);
@@ -282,7 +282,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")),
                 "calendar", "normal",
                 day.name().toLowerCase(),
                 "transitions");
@@ -309,7 +309,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")),
                 "calendar", "normal",
                 day.name().toLowerCase(),
                 "transitions",
@@ -333,7 +333,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")),
                 "calendar", "normal",
                 day.name().toLowerCase(),
                 "transitions",
@@ -360,7 +360,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")),
                 "open");
 
         HttpRequest request = HttpUtil.POST(uriPost);
@@ -378,7 +378,7 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
                 uri, 
                 String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")), 
                 "pilots",
-                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")),
                 "close");
 
         HttpRequest request = HttpUtil.POST(uriPost);

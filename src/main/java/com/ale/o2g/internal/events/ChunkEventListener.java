@@ -105,7 +105,17 @@ public class ChunkEventListener extends AbstractLoopingThread {
                 break;
             }
 
-            eventProcessor.process(sEvent);
+            if (sEvent.isBlank()) {
+                continue;
+            }
+            try {
+                eventProcessor.process(sEvent);
+            }
+            catch (RuntimeException e) {
+                // Ignore this event, and go on with the next ones
+                logger.error("Unable to read an event: {}", e.getClass().getName());
+                sessionMonitoringHandler.signalEventException(e);
+            }
         }
 
         currentEventStream = null;

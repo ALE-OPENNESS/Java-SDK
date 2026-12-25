@@ -110,7 +110,7 @@ public class UsersRest extends AbstractRESTService implements UsersService {
     		logger.debug("getByLoginName() called with: loginName={}", loginName);
     	}
 
-    	HttpRequest request = HttpUtil.GET(URIBuilder.appendPath(uri, AssertUtil.requireNotEmpty(loginName, "loginName")));
+    	HttpRequest request = HttpUtil.GET(URIBuilder.appendPath(uri, URIBuilder.pathSegment(AssertUtil.requireNotEmpty(loginName, "loginName"))));
 		CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
 		return getResult(response, User.class);
 	}
@@ -133,7 +133,7 @@ public class UsersRest extends AbstractRESTService implements UsersService {
     		logger.debug("getPreferences() called with: loginName={}", loginName);
     	}
 
-		HttpRequest request = HttpUtil.GET(URIBuilder.appendPath(uri, AssertUtil.requireNotEmpty(loginName, "loginName"), "preferences"));
+		HttpRequest request = HttpUtil.GET(URIBuilder.appendPath(uri, URIBuilder.pathSegment(AssertUtil.requireNotEmpty(loginName, "loginName")), "preferences"));
 		CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
 		return getResult(response, Preferences.class);
 	}
@@ -147,7 +147,7 @@ public class UsersRest extends AbstractRESTService implements UsersService {
 
 		String json = gson.toJson(new ChangePasswordRequest(oldPassword, newPassword));
 		
-		HttpRequest request = HttpUtil.PUT(URIBuilder.appendPath(uri, AssertUtil.requireNotEmpty(loginName, "loginName"), "password"), json); 
+		HttpRequest request = HttpUtil.PUT(URIBuilder.appendPath(uri, URIBuilder.pathSegment(AssertUtil.requireNotEmpty(loginName, "loginName")), "password"), json); 
 		CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
 		return isSucceeded(response);
 	}
@@ -158,7 +158,7 @@ public class UsersRest extends AbstractRESTService implements UsersService {
     		logger.debug("getSupportedLanguages() called with: loginName={}", loginName);
     	}
 
-    	HttpRequest request = HttpUtil.GET(URIBuilder.appendPath(uri, loginName, "preferences/supportedLanguages"));
+    	HttpRequest request = HttpUtil.GET(URIBuilder.appendPath(uri, URIBuilder.pathSegment(loginName), "preferences/supportedLanguages"));
 		CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
 		
 		return getResult(response, SupportedLanguages.class);

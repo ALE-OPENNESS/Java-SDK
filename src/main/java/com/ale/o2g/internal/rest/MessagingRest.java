@@ -18,12 +18,12 @@
 */
 package com.ale.o2g.internal.rest;
 
-import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collection;
@@ -95,7 +95,7 @@ public class MessagingRest extends AbstractRESTService implements MessagingServi
 			logger.debug("getMailBoxInfo() called with: mailBoxId={}, password={...}, loginName={}", mailBoxId, loginName);
 		}
 
-        URI uriPost = URIBuilder.appendPath(uri, AssertUtil.requireNotEmpty(mailBoxId, "mailBoxId"));
+        URI uriPost = URIBuilder.appendPath(uri, URIBuilder.pathSegment(AssertUtil.requireNotEmpty(mailBoxId, "mailBoxId")));
         if (loginName != null) {
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
@@ -127,7 +127,7 @@ public class MessagingRest extends AbstractRESTService implements MessagingServi
 					mailBoxId, newOnly, offset, limit, loginName);
 		}
     	
-        URI uriGet = URIBuilder.appendPath(uri, AssertUtil.requireNotEmpty(mailBoxId, "mailboxId"), "voicemails");
+        URI uriGet = URIBuilder.appendPath(uri, URIBuilder.pathSegment(AssertUtil.requireNotEmpty(mailBoxId, "mailboxId")), "voicemails");
         if (loginName != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "loginName", loginName);
         }
@@ -178,7 +178,7 @@ public class MessagingRest extends AbstractRESTService implements MessagingServi
 					mailBoxId, Arrays.toString(msgIds), loginName);
 		}
 
-        URI uriDelete = URIBuilder.appendPath(uri, AssertUtil.requireNotEmpty(mailBoxId, "mailboxId"), "voicemails");
+        URI uriDelete = URIBuilder.appendPath(uri, URIBuilder.pathSegment(AssertUtil.requireNotEmpty(mailBoxId, "mailboxId")), "voicemails");
         if (loginName != null) {
             uriDelete = URIBuilder.appendQuery(uriDelete, "loginName", loginName);
         }
@@ -206,9 +206,9 @@ public class MessagingRest extends AbstractRESTService implements MessagingServi
 
         URI uriDelete = URIBuilder.appendPath(
                 uri, 
-                AssertUtil.requireNotEmpty(mailBoxId, "mailboxId"), 
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(mailBoxId, "mailboxId")), 
                 "voicemails",
-                AssertUtil.requireNotEmpty(voicemailId, "voicemailId"));
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(voicemailId, "voicemailId")));
 
         if (loginName != null) {
             uriDelete = URIBuilder.appendQuery(uriDelete, "loginName", loginName);
@@ -233,9 +233,9 @@ public class MessagingRest extends AbstractRESTService implements MessagingServi
 
         URI uriGet = URIBuilder.appendPath(
                 uri, 
-                AssertUtil.requireNotEmpty(mailBoxId, "mailboxId"), 
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(mailBoxId, "mailboxId")), 
                 "voicemails",
-                AssertUtil.requireNotEmpty(voicemailId, "voicemailId"));
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(voicemailId, "voicemailId")));
         
         if (loginName != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "loginName", loginName);
@@ -243,20 +243,17 @@ public class MessagingRest extends AbstractRESTService implements MessagingServi
         
         HttpRequest request = HttpUtil.GET(uriGet);
         
-        // Create a default temporary file
-        Path downloadedFile;
-        if (wavPath != null) {
-            downloadedFile = Path.of(wavPath);
+        // The destination is only written once the download has succeeded
+        Path temporaryFile = Files.createTempFile("vmsg", ".wav");
+        try {
+            CompletableFuture<HttpResponse<Path>> response = 
+                    httpClient.sendAsync(request, BodyHandlers.ofFile(temporaryFile));
+
+            return fileDownloader.download(wavPath, response);
         }
-        else {
-            downloadedFile = File.createTempFile("vmsg", ".wav").toPath();
+        finally {
+            Files.deleteIfExists(temporaryFile);
         }
-        
-        CompletableFuture<HttpResponse<Path>> response = 
-                httpClient.sendAsync(request, BodyHandlers.ofFile(downloadedFile));
-        
-        return fileDownloader.download(wavPath, response);
-//        return downloadedFile(wavPath, response);
     }
 
     @Override
@@ -273,9 +270,9 @@ public class MessagingRest extends AbstractRESTService implements MessagingServi
 
         URI uriGet = URIBuilder.appendPath(
                 uri,
-                AssertUtil.requireNotEmpty(mailBoxId, "mailboxId"),
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(mailBoxId, "mailboxId")),
                 "voicemails",
-                AssertUtil.requireNotEmpty(voicemailId, "voicemailId"));
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(voicemailId, "voicemailId")));
 
         if (loginName != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "loginName", loginName);

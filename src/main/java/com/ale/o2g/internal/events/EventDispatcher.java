@@ -72,31 +72,26 @@ public class EventDispatcher extends AbstractQueuedThread<O2GEventDescriptor> {
                     invocationMethod.setAccessible(true);
                     invocationMethod.invoke(listener, o2gEvent);
                 }
-                catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
-
-                    String error = String.format("Invocation error method %s(%s) on interface %s", methodName,
-                            o2gEvent.getClass().getName(), listenerClass.getName());
-                    
-                    logger.error("REFLEXION Error: {}", error);
-                    throw new Error(error);
+                catch (InvocationTargetException e) {
+                    // Exception raised by the application
+                    Throwable cause = e.getCause();
+                    logger.error("Exception during event treatment", cause);
+                    sessionMonitoringHandler.signalEventException((cause instanceof Exception) ? (Exception) cause : e);
                 }
                 catch (Exception e) {
-                    logger.error("Exception during event treatment", e);
-                    sessionMonitoringHandler.getPolicy().eventTreatmentException(e);
+                    logger.error("Invocation error method {}({}) on interface {}", methodName,
+                            o2gEvent.getClass().getName(), listenerClass.getName(), e);
+                    sessionMonitoringHandler.signalEventException(e);
                 }
             }
             catch (NoSuchMethodException | SecurityException e) {
-
-                String error = String.format("Unable to find method %s(%s) on interface %s", methodName,
+                logger.error("Unable to find method {}({}) on interface {}", methodName,
                         o2gEvent.getClass().getName(), listenerClass.getName());
-
-                logger.error("REFLEXION Error: {}", error);
-                throw new Error(error);
+                sessionMonitoringHandler.signalEventException(e);
             }
         }
     }
 
-    
     @Override
     protected boolean run() throws InterruptedException {
 

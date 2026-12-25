@@ -20,11 +20,9 @@ package com.ale.o2g.internal.rest;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.URLEncoder;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -233,8 +231,7 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
     		logger.debug("deleteRequester() called with: deleteRequester={}", requester);
     	}
 
-        String encoded = URLEncoder.encode(AssertUtil.requireNotNull(requester, "requester").getId(), StandardCharsets.UTF_8);
-        URI uriDelete = URIBuilder.appendPath(uri, "scope", encoded);
+        URI uriDelete = URIBuilder.appendPath(uri, "scope", URIBuilder.pathSegment(AssertUtil.requireNotNull(requester, "requester").getId()));
 
         HttpRequest request = HttpUtil.DELETE(uriDelete);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -251,7 +248,7 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriGet = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotEmpty(requesterId, "requesterId"), StandardCharsets.UTF_8));
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(requesterId, "requesterId")));
 
         HttpRequest request = HttpUtil.GET(uriGet);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -269,7 +266,7 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriPost = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(requester, "requester").getId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(requester, "requester").getId()),
                 "ctx");
 
         AssertUtil.requireNotNull(filter, "filter");
@@ -310,7 +307,7 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriGet = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(requester, "requester").getId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(requester, "requester").getId()),
                 "ctx");
 
         HttpRequest request = HttpUtil.GET(uriGet);
@@ -335,7 +332,7 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriDelete = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(requester, "requester").getId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(requester, "requester").getId()),
                 "ctx");
 
         HttpRequest request = HttpUtil.DELETE(uriDelete);
@@ -352,9 +349,9 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriGet = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(requester, "requester").getId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(requester, "requester").getId()),
                 "ctx",
-                AssertUtil.requireNotEmpty(contextId, "contextId"));
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(contextId, "contextId")));
 
         HttpRequest request = HttpUtil.GET(uriGet);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -371,9 +368,9 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriDelete = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "ctx",
-                AssertUtil.requireNotNull(context, "context").getId());
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()));
 
         HttpRequest request = HttpUtil.DELETE(uriDelete);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -389,9 +386,9 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriPut = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "ctx",
-                AssertUtil.requireNotNull(context, "context").getId());
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()));
 
         Filter filter = context.getFilter();
         
@@ -419,9 +416,9 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriGet = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "ctx",
-                AssertUtil.requireNotNull(context, "context").getId(),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()),
                 "days/data"
                 );
 
@@ -443,7 +440,13 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
     private Path saveInDirectory(CompletableFuture<HttpResponse<byte[]>> response, Path directory) throws IOException {
         byte[] compressed = asByteArray(response);
         
+        if (compressed == null) {
+            throw new IOException("Unable to download the statistics.");
+        }
         Map<String, byte[]> zipContent = CompressionUtil.unzip(compressed);
+        if (zipContent.isEmpty()) {
+            throw new IOException("The statistics archive is empty.");
+        }
          
         // Ensure directory exist
         Files.createDirectories(directory);
@@ -481,9 +484,9 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriGet = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "ctx",
-                AssertUtil.requireNotNull(context, "context").getId(),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()),
                 "oneday/data"
                 );
 
@@ -522,7 +525,7 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriDelete = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "data/request");
 
         HttpRequest request = HttpUtil.DELETE(uriDelete);
@@ -552,9 +555,9 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
             URI uriGet = URIBuilder.appendPath(
                     uri, 
                     "scope", 
-                    URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                    URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                     "ctx",
-                    AssertUtil.requireNotNull(context, "context").getId(),
+                    URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()),
                     "days/data"
                     );
     
@@ -610,9 +613,9 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
             URI uriGet = URIBuilder.appendPath(
                     uri, 
                     "scope", 
-                    URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                    URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                     "ctx",
-                    AssertUtil.requireNotNull(context, "context").getId(),
+                    URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()),
                     "oneday/data"
                     );
             
@@ -660,14 +663,14 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
     
     private void downloadFile(String fileUri, Path directory, CompletableFuture<Path> promise) {
         
-        URI uriGet = URIBuilder.appendPath(URIBuilder.getBaseUri(uri), fileUri);
-        HttpRequest request = HttpUtil.GET(uriGet);
-        
         try {
+            URI uriGet = URIBuilder.appendPath(URIBuilder.getBaseUri(uri), fileUri);
+            HttpRequest request = HttpUtil.GET(uriGet);
+
             Path filePath = saveInDirectory(httpClient.sendAsync(request, BodyHandlers.ofByteArray()), directory);
             promise.complete(filePath);
         }
-        catch (IOException e) {
+        catch (Exception e) {
             // Error, exception in promise
             promise.completeExceptionally(e);
         }
@@ -739,9 +742,9 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriPost = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "ctx",
-                AssertUtil.requireNotNull(context, "context").getId(),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()),
                 "schedule");
 
         if ((recipients == null) || (recipients.length < 1)) {
@@ -788,9 +791,9 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
     	URI uriPost = URIBuilder.appendPath( 
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "ctx",
-                AssertUtil.requireNotNull(context, "context").getId(),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()),
                 "schedule");
 
         if ((recipients == null) || (recipients.length < 1)) {
@@ -835,11 +838,11 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriDelete = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "ctx",
-                AssertUtil.requireNotNull(context, "context").getId(),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()),
                 "schedule",
-                URLEncoder.encode(report.getId(), StandardCharsets.UTF_8));
+                URIBuilder.pathSegment(report.getId()));
 
         HttpRequest request = HttpUtil.DELETE(uriDelete);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -855,9 +858,9 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriGet = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "ctx",
-                AssertUtil.requireNotNull(context, "context").getId(),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()),
                 "schedule");
 
         HttpRequest request = HttpUtil.GET(uriGet);
@@ -886,11 +889,11 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriPost = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "ctx",
-                AssertUtil.requireNotNull(context, "context").getId(),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()),
                 "schedule",
-                URLEncoder.encode(report.getId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(report.getId()),
                 "enable");
         
         uriPost = URIBuilder.appendQuery(uriPost, "enable", String.valueOf(enabled));
@@ -909,11 +912,11 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriGet = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "ctx",
-                AssertUtil.requireNotNull(context, "context").getId(),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()),
                 "schedule",
-                URLEncoder.encode(AssertUtil.requireNotEmpty(scheduleReportId, "scheduleReportId"), StandardCharsets.UTF_8));
+                URIBuilder.pathSegment(AssertUtil.requireNotEmpty(scheduleReportId, "scheduleReportId")));
         
         HttpRequest request = HttpUtil.GET(uriGet);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -938,11 +941,11 @@ public class CallCenterStatisticsRest extends AbstractRESTService implements Cal
         URI uriPut = URIBuilder.appendPath(
                 uri, 
                 "scope", 
-                URLEncoder.encode(AssertUtil.requireNotNull(context, "context").getRequesterId(), StandardCharsets.UTF_8),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getRequesterId()),
                 "ctx",
-                AssertUtil.requireNotNull(context, "context").getId(),
+                URIBuilder.pathSegment(AssertUtil.requireNotNull(context, "context").getId()),
                 "schedule",
-                URLEncoder.encode(report.getId(), StandardCharsets.UTF_8));
+                URIBuilder.pathSegment(report.getId()));
 
         ReportFrequency frequency;
         if (report.isOnce()) {
