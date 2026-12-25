@@ -241,7 +241,10 @@ public class OnPilotRtiChangedEvent extends O2GEvent {
      * Returns the CCD key of this pilot object.
      * 
      * @return the unique key identifier for the pilot
+     * @deprecated This internal key is not part of the O2G API. Use {@code getNumber()} to
+     *             identify the object. This method will be removed in version 4.0.
      */
+    @Deprecated
     public final int getKey() {
         return afeKey;
     }

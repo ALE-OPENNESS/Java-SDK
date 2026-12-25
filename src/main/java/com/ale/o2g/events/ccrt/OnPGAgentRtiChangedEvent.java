@@ -333,7 +333,10 @@ public class OnPGAgentRtiChangedEvent extends O2GEvent {
      * Returns the object CCD key.
      * 
      * @return the ccd key
+     * @deprecated This internal key is not part of the O2G API. Use {@code getNumber()} to
+     *             identify the object. This method will be removed in version 4.0.
      */
+    @Deprecated
     public final int getKey() {
         return afeKey;
     }

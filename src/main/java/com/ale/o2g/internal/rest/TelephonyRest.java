@@ -291,22 +291,9 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
                     deviceId, callee, autoAnswer, inhibitProgressTone, associatedData, callingNumber, loginName);
         }
 
-        URI uriPost = URIBuilder.appendPath(uri, "calls");
-        if (loginName != null) {
-            uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
-        }
-
-        String json = gson.toJson(new MakeCallRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"),
-                AssertUtil.requireNotEmpty(callee, "callee"), autoAnswer, inhibitProgressTone, associatedData, null,
-                null, null, callingNumber));
-        
-    	if (logger.isDebugEnabled()) {
-    		logger.debug("Request=: {}", json);
-    	}
-
-        HttpRequest request = HttpUtil.POST(uriPost, json);
-        CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
-        return isSucceeded(response);
+        // The data are sent in hexadecimal, as expected by O2G
+        CorrelatorData correlatorData = (associatedData == null) ? null : new CorrelatorData(associatedData);
+        return this.makeCall(deviceId, callee, autoAnswer, inhibitProgressTone, correlatorData, callingNumber, loginName);
     }
 
     @Override

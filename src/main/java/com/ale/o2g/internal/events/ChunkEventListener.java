@@ -53,6 +53,9 @@ public class ChunkEventListener extends AbstractLoopingThread {
 
     final static Logger logger = LoggerFactory.getLogger(ChunkEventListener.class);
 
+    // Delay before reopening a channel closed by the server, in milliseconds
+    private static final long REOPEN_DELAY = 1000;
+
     private ExecutorService executorService = Executors.newCachedThreadPool();
     private HttpClientWrapper httpClient;
     private URI uri;
@@ -72,11 +75,17 @@ public class ChunkEventListener extends AbstractLoopingThread {
         httpClient = HttpClientBuilder.getInstance().build(executorService);
     }
 
-    private void readChunks(InputStream eventStream) throws InterruptedException {
+    /**
+     * Reads the events until the channel is closed.
+     *
+     * @return {@code true} if the channel has been closed by the server, {@code false} if it has been broken
+     */
+    private boolean readChunks(InputStream eventStream) throws InterruptedException {
 
         currentEventStream = eventStream;
         BufferedReader reader = new BufferedReader(new InputStreamReader(eventStream));
 
+        boolean closedByServer = false;
         while (true) {
             String sEvent = null;
             try {
@@ -88,14 +97,17 @@ public class ChunkEventListener extends AbstractLoopingThread {
             }
 
             if (sEvent == null) {
-                logger.error("Reading null event");
-                continue;
+                // End of stream
+                logger.warn("Event channel has been closed by the server.");
+                closedByServer = true;
+                break;
             }
 
             eventProcessor.process(sEvent);
         }
 
         currentEventStream = null;
+        return closedByServer;
     }
 
     @Override
@@ -145,8 +157,11 @@ public class ChunkEventListener extends AbstractLoopingThread {
                 logger.info("Event channel has been opened.");
 
                 // Start reading chunks — on stream break, run() returns true
-                // and loops back to reconnect immediately
-                readChunks(streamResponse.body());
+                // and loops back to reconnect. Wait a little if the server has closed the
+                // channel, to avoid flooding it if it closes the next one too.
+                if (readChunks(streamResponse.body())) {
+                    TimeUnit.MILLISECONDS.sleep(REOPEN_DELAY);
+                }
 
             } 
             else {

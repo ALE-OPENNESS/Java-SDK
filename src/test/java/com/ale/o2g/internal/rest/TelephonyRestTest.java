@@ -121,6 +121,28 @@ class TelephonyRestFullTest extends AbstractRestServiceTest<TelephonyRest> {
 	}
 
 	@Test
+	@SuppressWarnings("deprecation")
+	void testMakeCallWithStringAssociatedData() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.makeCall("12000", "12300", true, true, "Marketing", "1234", "oxe1000"));
+		assertCalledWith(POST, "/calls?loginName=oxe1000",
+				"{" + "\"deviceId\":\"12000\"," + "\"callee\":\"12300\"," + "\"autoAnswer\":true,"
+						+ "\"inhibitProgressTone\":true," + "\"hexaBinaryAssociatedData\":\"4d61726b6574696e67\","
+						+ "\"callingNumber\":\"1234\"" + "}");
+	}
+
+	@Test
+	@SuppressWarnings("deprecation")
+	void testMakeCallWithNullStringAssociatedData() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.makeCall("12000", "12300", true, false, (String) null, null));
+		assertCalledWith(POST, "/calls",
+				"{\"deviceId\":\"12000\",\"callee\":\"12300\",\"autoAnswer\":true,\"inhibitProgressTone\":false}");
+	}
+
+	@Test
 	void testMakePrivateCall() throws Exception {
 		defineResponse(200, "");
 

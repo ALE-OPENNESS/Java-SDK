@@ -112,7 +112,10 @@ public class OnPGOtherRtiChangedEvent extends O2GEvent {
      * Returns the CCD key of this processing group.
      * 
      * @return the unique key identifier for the processing group
+     * @deprecated This internal key is not part of the O2G API. Use {@code getNumber()} to
+     *             identify the object. This method will be removed in version 4.0.
      */
+    @Deprecated
     public final int getKey() {
         return afeKey;
     }

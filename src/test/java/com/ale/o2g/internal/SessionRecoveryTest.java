@@ -234,6 +234,20 @@ class SessionRecoveryTest {
     }
 
     @Test
+    void testEventChannelClosedByServerIsReopened() throws Exception {
+
+        session.listenEvents(Subscription.newBuilder().addRoutingEventListener(mock(RoutingEventListener.class)).build());
+
+        servers.streams.get(0).close();
+        TimeUnit.MILLISECONDS.sleep(1500);
+
+        // Same session, reopened only once
+        assertEquals(2, servers.count("POLL primary"));
+        assertEquals(0, lost.availablePermits());
+        assertEquals(1, servers.count("primary/auth"));
+    }
+
+    @Test
     void testCloseStopsTheRecovery() throws Exception {
 
         loseSession();
