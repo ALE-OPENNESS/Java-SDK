@@ -48,7 +48,7 @@ class UsersRestTest extends AbstractRestServiceTest<UsersRest> {
 
         assertLogDebug("getLogins() called with: nodeIds=[1, 2], onlyACD=true");
         
-        assertCalledWith(GET, "https://o2g/rest/api/logins?nodeIds=1%3B2&onlyACD");
+        assertCalledWith(GET, "https://o2g/rest/api/logins?nodeIds=1%2C2&onlyACD");
         assertNotNull(result);
         assertEquals(2, result.size());
         assertTrue(result.contains("user1"));
@@ -63,7 +63,7 @@ class UsersRestTest extends AbstractRestServiceTest<UsersRest> {
 
         assertLogDebug("getLogins() called with: nodeIds=[2, 3], onlyACD=false");
         
-        assertCalledWith(GET, "https://o2g/rest/api/logins?nodeIds=2%3B3");
+        assertCalledWith(GET, "https://o2g/rest/api/logins?nodeIds=2%2C3");
         assertNotNull(result);
         assertEquals(2, result.size());
         assertTrue(result.contains("userA"));

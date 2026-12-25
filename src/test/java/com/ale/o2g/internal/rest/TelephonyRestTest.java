@@ -386,9 +386,18 @@ class TelephonyRestFullTest extends AbstractRestServiceTest<TelephonyRest> {
 	void testUnPark() throws Exception {
 		defineResponse(200, "");
 
-		assertTrue(service.unPark("call2", "12000"));
+		assertTrue(service.unPark("12001", "12000"));
 
-		assertCalledWith(POST, "/devices/12000/unpark", "{\"heldCallRef\":\"call2\"}");
+		assertCalledWith(POST, "/devices/12000/unpark", "{\"unParkFrom\":\"12001\"}");
+	}
+
+	@Test
+	void testUnParkFromSameDevice() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.unPark("12000"));
+
+		assertCalledWith(POST, "/devices/12000/unpark");
 	}
 
 	@Test

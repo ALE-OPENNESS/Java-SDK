@@ -76,7 +76,7 @@ public class UserManagementRest extends AbstractRESTService implements UserManag
 	    if (nodeIds != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "nodeIds", Arrays.stream(nodeIds)
                     .mapToObj(Integer::toString)
-                    .collect(Collectors.joining(";")));
+                    .collect(Collectors.joining(",")));
         }
 
         HttpRequest request = HttpUtil.GET(uriGet);

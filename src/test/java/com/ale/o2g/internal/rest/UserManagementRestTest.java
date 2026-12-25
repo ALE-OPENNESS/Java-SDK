@@ -43,7 +43,7 @@ class UserManagementRestTest extends AbstractRestServiceTest<UserManagementRest>
 
         Collection<String> result = service.getLogins(new int[]{1, 2});
 
-        assertCalledWith(GET, "?nodeIds=1%3B2");
+        assertCalledWith(GET, "?nodeIds=1%2C2");
         assertNotNull(result);
         assertEquals(2, result.size());
         assertTrue(result.contains("oxe1000"));

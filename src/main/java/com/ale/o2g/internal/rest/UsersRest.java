@@ -74,7 +74,7 @@ public class UsersRest extends AbstractRESTService implements UsersService {
         if (nodeIds != null) {
             uriGet = URIBuilder.appendQuery(uriGet, "nodeIds", Arrays.stream(nodeIds)
         	        .mapToObj(Integer::toString)
-        	        .collect(Collectors.joining(";")));
+        	        .collect(Collectors.joining(",")));
         }
 
         if (onlyACD) {

@@ -462,6 +462,12 @@ session.getCallCenterAgentService().setReady();
   `getBehaviorOnConnectFailure` is not called.
 - The deprecated `makeCall` methods with a `String associatedData` now convert the
   text to hexadecimal. Do not convert it yourself, or use a `CorrelatorData`.
+- The first parameter of `TelephonyService.unPark` is now the phone number of the
+  device where the call is parked, not a call reference. Outdated calls still
+  compile, so check your code. Use `unPark(deviceId)` if the call is parked on the
+  same device.
+- `getLogins` now separates the node ids, and `deleteVoiceMessages` the message ids,
+  with a comma, as documented by O2G.
 - `TelephonyService`, `UsersService` and `CallCenterManagementService` have new
   methods. This only matters if you implement these interfaces yourself, for example
   in your tests.

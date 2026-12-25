@@ -184,7 +184,7 @@ public class MessagingRest extends AbstractRESTService implements MessagingServi
         }
         
         if (msgIds != null) {
-            uriDelete = URIBuilder.appendQuery(uriDelete, "msgIds", String.join(";", msgIds));
+            uriDelete = URIBuilder.appendQuery(uriDelete, "msgIds", String.join(",", msgIds));
         }        
 
         HttpRequest request = HttpUtil.DELETE(uriDelete);

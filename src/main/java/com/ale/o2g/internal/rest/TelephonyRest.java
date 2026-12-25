@@ -106,6 +106,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
     private static record BlindTransferRequest(String transferTo, boolean anonymous) {}
     private static record HeldCallRequest(String heldCallRef) {}
     private static record ParkRequest(String parkTo) {}
+    private static record UnParkRequest(String unParkFrom) {}
     private static record ReconnectRequest(String deviceId, String enquiryCallRef) {}
     private static record RedirectRequest(String redirectTo, boolean anonymous) {}
     private static record SendDtmfRequest(String deviceId, String number) {}
@@ -1252,20 +1253,32 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
     }
 
     @Override
-    public boolean unPark(String heldCallRef, String deviceId) {
+    public boolean unPark(String deviceId) {
+        return this.unPark(null, deviceId);
+    }
+
+    @Override
+    public boolean unPark(String unParkFrom, String deviceId) {
         if (logger.isDebugEnabled()) {
-            logger.debug("unPark() called with: heldCallRef={}, deviceId={}", heldCallRef, deviceId);
+            logger.debug("unPark() called with: unParkFrom={}, deviceId={}", unParkFrom, deviceId);
         }
 
         URI uriPost = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"), "unpark");
 
-        String json = gson.toJson(new HeldCallRequest(AssertUtil.requireNotEmpty(heldCallRef, "heldCallRef")));
-        
-    	if (logger.isDebugEnabled()) {
-    		logger.debug("Request=: {}", json);
-    	}
+        HttpRequest request;
+        if (unParkFrom == null) {
+            request = HttpUtil.POST(uriPost);
+        }
+        else {
+            String json = gson.toJson(new UnParkRequest(AssertUtil.requireNotEmpty(unParkFrom, "unParkFrom")));
 
-        HttpRequest request = HttpUtil.POST(uriPost, json);
+            if (logger.isDebugEnabled()) {
+                logger.debug("Request=: {}", json);
+            }
+
+            request = HttpUtil.POST(uriPost, json);
+        }
+
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
         return isSucceeded(response);
     }

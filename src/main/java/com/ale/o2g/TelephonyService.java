@@ -1462,11 +1462,25 @@ public interface TelephonyService extends IService {
     /**
      * Unparks a previously parked call onto the specified device.
      *
-     * @param heldCallRef the reference of the parked call
-     * @param deviceId    the device from which the unpark request is made
+     * @param unParkFrom the phone number of the device where the call has been
+     *                   parked, or {@code null} if it is parked on
+     *                   {@code deviceId}. This is not a call reference.
+     * @param deviceId   the device from which the unpark request is made
      * @return {@code true} in case of success; {@code false} otherwise.
+     * @see #unPark(String)
      */
-    boolean unPark(String heldCallRef, String deviceId);
+    boolean unPark(String unParkFrom, String deviceId);
+
+    /**
+     * Unparks a call previously parked on the specified device itself.
+     *
+     * @param deviceId the device from which the unpark request is made, and where
+     *                 the call has been parked
+     * @return {@code true} in case of success; {@code false} otherwise.
+     * @see #unPark(String, String)
+     * @since 4.0.0
+     */
+    boolean unPark(String deviceId);
 
     /**
      * Intrudes into the active call of a busy user.

@@ -115,7 +115,7 @@ class MessagingRestTest extends AbstractRestServiceTest<MessagingRest> {
 
         boolean result = service.deleteVoiceMessages("VM4645_M", new String[] {"v1", "v2"}, "oxe1000");
 
-        assertCalledWith(DELETE, "/VM4645_M/voicemails?loginName=oxe1000&msgIds=v1%3Bv2");
+        assertCalledWith(DELETE, "/VM4645_M/voicemails?loginName=oxe1000&msgIds=v1%2Cv2");
 
         assertTrue(result);
     }
