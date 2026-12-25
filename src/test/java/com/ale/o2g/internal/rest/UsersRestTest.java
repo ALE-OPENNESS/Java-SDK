@@ -138,4 +138,21 @@ class UsersRestTest extends AbstractRestServiceTest<UsersRest> {
         assertTrue(result.getSupportedLanguages().containsAll(Arrays.asList("en", "fr")));
         assertNull(result.getSupportedGuiLanguages());
     }
+
+    @Test
+    void testGetLogins_onlyWithExtLogin() throws Exception {
+        defineResponse(200, "{ \"loginNames\": [\"user1\"] }");
+
+        Collection<String> result = service.getLogins(new int[]{1}, true, true);
+        assertCalledWith(GET, "https://o2g/rest/api/logins?nodeIds=1&onlyACD&onlyWithExtLogin");
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void testGetLogins_onlyWithExtLoginOnAllNodes() throws Exception {
+        defineResponse(200, "{ \"loginNames\": [\"user1\"] }");
+
+        service.getLogins(null, false, true);
+        assertCalledWith(GET, "https://o2g/rest/api/logins?onlyWithExtLogin");
+    }
 }

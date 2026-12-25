@@ -614,4 +614,12 @@ class CallCenterAgentRestTest extends AbstractRestServiceTest<CallCenterAgentRes
                 + "\"skills\":[101,102]"
                 + "}");
     }
+
+    @Test
+    void testChangeIntrusionMode_Stop() throws Exception {
+        defineResponse(200, "");
+
+        assertTrue(service.changeIntrusionMode(IntrusionMode.STOP));
+        assertCalledWith(PUT, "/intrusion", "{\"mode\":\"STOP\"}");
+    }
 }

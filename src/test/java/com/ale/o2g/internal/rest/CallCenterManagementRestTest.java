@@ -33,6 +33,8 @@ import com.ale.o2g.types.ccm.calendar.Calendar;
 import com.ale.o2g.types.ccm.calendar.Transition;
 import com.ale.o2g.types.ccm.calendar.Transition.PilotOperatingMode;
 import com.ale.o2g.types.ccm.calendar.Transition.Time;
+import com.ale.o2g.types.telephony.call.acd.CallProfile;
+import com.ale.o2g.types.telephony.call.acd.PilotTransferQueryParameters;
 
 class CallCenterManagementRestTest extends AbstractRestServiceTest<CallCenterManagementRest> {
 
@@ -238,5 +240,33 @@ class CallCenterManagementRestTest extends AbstractRestServiceTest<CallCenterMan
         boolean result = service.closePilot(1, "pilot1");
         assertCalledWith(POST, "/1/pilots/pilot1/close");
         assertTrue(result);
+    }
+
+    @Test
+    void testGetPilotWithTransferParameters() throws Exception {
+        defineResponse(200, "{ \"number\": \"60141\", \"possibleTransfer\": true, \"supervisedTransfer\": false }");
+
+        Pilot pilot = service.getPilot(1, "60141", new PilotTransferQueryParameters()
+                .setAgentNumber("60113")
+                .setCallProfile(new CallProfile(new CallProfile.Skill(1, 2, true)))
+                .setPriorityTransfer(true)
+                .setSupervisedTransfer(false));
+
+        assertCalledWith(POST, "/1/pilots/60141",
+                "{\"agentNumber\":\"60113\",\"skills\":{\"skills\":[{\"skillNumber\":1,\"expertEvalLevel\":2,\"acrStatus\":true}]},"
+                        + "\"priorityTransfer\":true,\"supervisedTransfer\":false}");
+        assertEquals("60141", pilot.getNumber());
+        assertTrue(pilot.isPossibleTransfer());
+        assertFalse(pilot.isSupervisedTransfer());
+    }
+
+    @Test
+    void testGetPilotNotFound() throws Exception {
+        defineResponse(404, "");
+
+        assertNull(service.getPilot(1, "60141"));
+
+        defineResponse(404, "");
+        assertNull(service.getPilot(1, "60141", new PilotTransferQueryParameters()));
     }
 }

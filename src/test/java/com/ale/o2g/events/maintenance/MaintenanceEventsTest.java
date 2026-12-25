@@ -24,6 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
 
+import com.ale.o2g.internal.events.EventBuilder;
+import com.ale.o2g.internal.events.O2GEventDescriptor;
 import com.ale.o2g.internal.events.maintenance.OnInternalNodeIdEvent;
 import com.ale.o2g.test.AbstractJsonTest;
 
@@ -201,5 +203,28 @@ public class MaintenanceEventsTest extends AbstractJsonTest {
 
         assertNull(event.getName());
         assertNull(event.getRemoteHost());
+    }
+
+    @Test
+    void testOnLicenseExpiration() {
+        O2GEventDescriptor descriptor = EventBuilder.get("""
+                { "eventName": "OnLicenseExpiration", "message": "License has expired", "nbDays": -3 }
+                """);
+
+        assertEquals("onLicenseExpiration", descriptor.methodName());
+
+        OnLicenseExpirationEvent event = (OnLicenseExpirationEvent) descriptor.event();
+        assertEquals("License has expired", event.getMessage());
+        assertEquals(-3, event.getNbDays());
+    }
+
+    @Test
+    void testOnServerStart() {
+        O2GEventDescriptor descriptor = EventBuilder.get("""
+                { "eventName": "OnServerStart", "serverId": "10.0.0.1" }
+                """);
+
+        assertEquals("onServerStart", descriptor.methodName());
+        assertEquals("10.0.0.1", ((OnServerStartEvent) descriptor.event()).getServerId());
     }
 }

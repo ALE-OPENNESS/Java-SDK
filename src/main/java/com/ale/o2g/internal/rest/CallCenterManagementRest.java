@@ -47,6 +47,7 @@ import com.ale.o2g.types.ccm.calendar.Calendar;
 import com.ale.o2g.types.ccm.calendar.ExceptionCalendar;
 import com.ale.o2g.types.ccm.calendar.NormalCalendar;
 import com.ale.o2g.types.ccm.calendar.Transition;
+import com.ale.o2g.types.telephony.call.acd.PilotTransferQueryParameters;
 
 public class CallCenterManagementRest extends AbstractRESTService implements CallCenterManagementService {
 	
@@ -103,7 +104,33 @@ public class CallCenterManagementRest extends AbstractRESTService implements Cal
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
         
         O2GPilot o2gPilot = getResult(response, O2GPilot.class);
-        return o2gPilot.toPilot();
+        return (o2gPilot == null) ? null : o2gPilot.toPilot();
+    }
+
+    @Override
+    public Pilot getPilot(int nodeId, String pilotNumber, PilotTransferQueryParameters pilotTransferQueryParam) {
+        if (logger.isDebugEnabled()) {
+            logger.debug("getPilot() called with: nodeId={}, pilotNumber={}, pilotTransferQueryParam={}",
+                    nodeId, pilotNumber, pilotTransferQueryParam);
+        }
+
+        URI uriPost = URIBuilder.appendPath(
+                uri,
+                String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")),
+                "pilots",
+                AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber")
+                );
+
+        String json = gson.toJson(PilotQueryParam.of(pilotTransferQueryParam));
+        if (logger.isDebugEnabled()) {
+            logger.debug("Request=: {}", json);
+        }
+
+        HttpRequest request = HttpUtil.POST(uriPost, json);
+        CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
+
+        O2GPilot o2gPilot = getResult(response, O2GPilot.class);
+        return (o2gPilot == null) ? null : o2gPilot.toPilot();
     }
 
     @Override

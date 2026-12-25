@@ -93,4 +93,26 @@ public interface MaintenanceEventListener extends EventListener {
      */
     void onRemoteServerLinkUp(OnRemoteServerLinkUpEvent e);
 
+    /**
+     * Invoked when the license file will soon expire or has recently expired.
+     * <p>
+     * The default implementation does nothing.
+     *
+     * @param e the event containing details about the license expiration
+     */
+    default void onLicenseExpiration(OnLicenseExpirationEvent e) {
+    }
+
+    /**
+     * Invoked when the O2G server is ready: all the OmniPCX Enterprise nodes are
+     * connected and loaded. This event is only received with a
+     * {@link com.ale.o2g.events.WebHook WebHook}.
+     * <p>
+     * The default implementation does nothing.
+     *
+     * @param e the event containing the server that has started
+     */
+    default void onServerStart(OnServerStartEvent e) {
+    }
+
 }

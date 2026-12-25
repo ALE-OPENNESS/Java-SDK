@@ -87,7 +87,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
         public SendAssociatedDataRequest(String deviceId, CorrelatorData correlatorData, CallProfile callProfile) {
             this.deviceId = deviceId;
             this.associatedData = null;
-            this.skills = toSkills(callProfile);
+            this.skills = ACRSkills.of(callProfile);
 
             byte[] byteValue = (correlatorData == null) ? null : correlatorData.asByteArray();
             if (byteValue == null) {
@@ -102,7 +102,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
     private static record DeviceIdRequest(String deviceId) {}
     private static record MakeCallRequest(String deviceId, String callee, boolean autoAnswer,
             boolean inhibitProgressTone, String hexaBinaryAssociatedData, String pin, String secretCode,
-            String businessCode, String callingNumber) {}
+            String businessCode, String callingNumber, Boolean secretIdentity) {}
     private static record BlindTransferRequest(String transferTo, boolean anonymous) {}
     private static record HeldCallRequest(String heldCallRef) {}
     private static record ParkRequest(String parkTo) {}
@@ -114,16 +114,9 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
     private static record PickupRequest(String otherCallRef, String otherPhoneNumber, boolean autoAnswer) {}
     private static record MiniMessageRequest(String recipient, String message) {}
     private static record CallbackRequest(String callee) {}
-    private static record ACRSkills(Collection<CallProfile.Skill> skills) {}
     private static record AcdCallParam(Boolean supervisedTransfer, ACRSkills skills, Boolean callToSupervisor) {}
     private static record MakeAcdCallRequest(String deviceId, String callee, Boolean autoAnswer,
             String hexaBinaryAssociatedData, AcdCallParam acdCall) {}
-    private static record PilotQueryParam(String agentNumber, ACRSkills skills, Boolean priorityTransfer,
-            Boolean supervisedTransfer) {}
-
-    private static ACRSkills toSkills(CallProfile callProfile) {
-        return (callProfile == null) ? null : new ACRSkills(callProfile.getSkills());
-    }
 
     public TelephonyRest(HttpClientWrapper httpClient, URI uri) {
         super(httpClient, uri);
@@ -254,9 +247,23 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
     @Override
     public boolean makeCall(String deviceId, String callee, boolean autoAnswer, boolean inhibitProgressTone,
             CorrelatorData correlatorData, String callingNumber, String loginName) {
+        return this.makeCall(deviceId, callee, autoAnswer, inhibitProgressTone, correlatorData, callingNumber, false,
+                loginName);
+    }
+
+    @Override
+    public boolean makeCall(String deviceId, String callee, boolean autoAnswer, boolean inhibitProgressTone,
+            CorrelatorData correlatorData, String callingNumber, boolean secretIdentity) {
+        return this.makeCall(deviceId, callee, autoAnswer, inhibitProgressTone, correlatorData, callingNumber,
+                secretIdentity, null);
+    }
+
+    @Override
+    public boolean makeCall(String deviceId, String callee, boolean autoAnswer, boolean inhibitProgressTone,
+            CorrelatorData correlatorData, String callingNumber, boolean secretIdentity, String loginName) {
         if (logger.isDebugEnabled()) {
-            logger.debug("makeCall() called with: deviceId={}, callee={}, autoAnswer={}, inhibitProgressTone={}, correlatorData={}, callingNumber={}, loginName={}",
-                    deviceId, callee, autoAnswer, inhibitProgressTone, correlatorData, callingNumber, loginName);
+            logger.debug("makeCall() called with: deviceId={}, callee={}, autoAnswer={}, inhibitProgressTone={}, correlatorData={}, callingNumber={}, secretIdentity={}, loginName={}",
+                    deviceId, callee, autoAnswer, inhibitProgressTone, correlatorData, callingNumber, secretIdentity, loginName);
         }
 
         URI uriPost = URIBuilder.appendPath(uri, "calls");
@@ -271,7 +278,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
 
         String json = gson.toJson(new MakeCallRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"),
                 AssertUtil.requireNotEmpty(callee, "callee"), autoAnswer, inhibitProgressTone, hexaBinaryAssociatedData,
-                null, null, null, callingNumber));
+                null, null, null, callingNumber, secretIdentity ? true : null));
         
     	if (logger.isDebugEnabled()) {
     		logger.debug("Request=: {}", json);
@@ -352,7 +359,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
         }
 
         String json = gson.toJson(new MakeCallRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"),
-                AssertUtil.requireNotEmpty(callee, "callee"), autoAnswer, false, null, pin, secretCode, null, null));
+                AssertUtil.requireNotEmpty(callee, "callee"), autoAnswer, false, null, pin, secretCode, null, null, null));
         
     	if (logger.isDebugEnabled()) {
     		logger.debug("Request=: {}", json);
@@ -388,7 +395,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
 
         String json = gson.toJson(new MakeCallRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"),
                 AssertUtil.requireNotEmpty(callee, "callee"), autoAnswer, false, null, null, null,
-                AssertUtil.requireNotEmpty(businessCode, "businessCode"), null));
+                AssertUtil.requireNotEmpty(businessCode, "businessCode"), null, null));
         
     	if (logger.isDebugEnabled()) {
     		logger.debug("Request=: {}", json);
@@ -1714,14 +1721,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
             uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
         }
 
-        AssertUtil.requireNotNull(pilotTransferQueryParam, "pilotTransferQueryParam");
-        ACRSkills skills = null;
-        if (pilotTransferQueryParam.getCallProfile() != null) {
-            skills = new ACRSkills(pilotTransferQueryParam.getCallProfile().getSkills());
-        }
-
-        String json = gson.toJson(new PilotQueryParam(pilotTransferQueryParam.getAgentNumber(), skills,
-                pilotTransferQueryParam.getPriorityTransfer(), pilotTransferQueryParam.getSupervisedTransfer()));
+        String json = gson.toJson(PilotQueryParam.of(pilotTransferQueryParam));
 
         HttpRequest request = HttpUtil.POST(uriPost, json);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
@@ -1739,14 +1739,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
         URI uriPost = URIBuilder.appendPath(uri, "pilots", String.valueOf(AssertUtil.requirePositive(nodeId, "nodeId")),
                 AssertUtil.requireNotEmpty(pilotNumber, "pilotNumber"), "transferInfo");
 
-        AssertUtil.requireNotNull(pilotTransferQueryParam, "pilotTransferQueryParam");
-        ACRSkills skills = null;
-        if (pilotTransferQueryParam.getCallProfile() != null) {
-            skills = new ACRSkills(pilotTransferQueryParam.getCallProfile().getSkills());
-        }
-
-        String json = gson.toJson(new PilotQueryParam(pilotTransferQueryParam.getAgentNumber(), skills,
-                pilotTransferQueryParam.getPriorityTransfer(), pilotTransferQueryParam.getSupervisedTransfer()));
+        String json = gson.toJson(PilotQueryParam.of(pilotTransferQueryParam));
         
     	if (logger.isDebugEnabled()) {
     		logger.debug("Request=: {}", json);
@@ -1784,7 +1777,7 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
 
         AcdCallParam acdCall = null;
         if ((supervisedTransfer != null) || (callProfile != null)) {
-            acdCall = new AcdCallParam(supervisedTransfer, toSkills(callProfile), null);
+            acdCall = new AcdCallParam(supervisedTransfer, ACRSkills.of(callProfile), null);
         }
 
         return makeAcdCall(new MakeAcdCallRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"),

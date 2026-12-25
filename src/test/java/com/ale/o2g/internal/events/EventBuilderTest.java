@@ -223,4 +223,12 @@ class EventBuilderTest {
         assertEquals(skills.get(12).getLevel(), 6);
         assertEquals(skills.get(12).isActive(), false);
     }
+
+    @Test
+    void testNetworkNotObtainableCause() {
+        O2GEventDescriptor eventDescriptor = EventBuilder.get(
+                "{\"eventName\":\"OnPilotCallCreated\", \"cause\":\"NETWORK_NOT_OBTAINABLE\"}");
+
+        assertEquals(Cause.NETWORK_NOT_OBTAINABLE, ((OnPilotCallCreatedEvent) eventDescriptor.event()).getCause());
+    }
 }

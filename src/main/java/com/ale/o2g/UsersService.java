@@ -76,6 +76,23 @@ public interface UsersService extends IService {
      */
     Collection<String> getLogins(int[] nodeIds, boolean onlyACD);
 
+    /**
+     * Retrieves a list of user login names from the connected OmniPCX Enterprise nodes,
+     * with the possibility to select only the users with a valid external login.
+     * <p>
+     * If {@code nodeIds} is {@code null}, retrieves the login names from all connected
+     * OmniPCX Enterprise nodes. The selection criteria are only valid for an
+     * administrator session.
+     *
+     * @param nodeIds          Specify a list of OXE node ids in which the query is done.
+     * @param onlyACD          Allows to select only the ACD operators (agents or
+     *                         supervisors).
+     * @param onlyWithExtLogin Allows to select only the users with a valid external login.
+     * @return The collection of user login names.
+     * @see #getLogins(int[], boolean)
+     */
+    Collection<String> getLogins(int[] nodeIds, boolean onlyACD, boolean onlyWithExtLogin);
+
 
     /**
      * Retrieves the information of a user identified by their login name.

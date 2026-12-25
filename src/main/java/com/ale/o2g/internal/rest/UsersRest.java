@@ -59,10 +59,15 @@ public class UsersRest extends AbstractRESTService implements UsersService {
 
     @Override
     public Collection<String> getLogins(int[] nodeIds, boolean onlyACD) {
+        return this.getLogins(nodeIds, onlyACD, false);
+    }
+
+    @Override
+    public Collection<String> getLogins(int[] nodeIds, boolean onlyACD, boolean onlyWithExtLogin) {
     	
     	if (logger.isDebugEnabled()) {
-    		logger.debug("getLogins() called with: nodeIds={}, onlyACD={}",
-    	        Arrays.toString(nodeIds), onlyACD);
+    		logger.debug("getLogins() called with: nodeIds={}, onlyACD={}, onlyWithExtLogin={}",
+    	        Arrays.toString(nodeIds), onlyACD, onlyWithExtLogin);
     	}
     	
         URI uriGet = URI.create(uri.toString().replace("/users", "/logins"));
@@ -74,6 +79,10 @@ public class UsersRest extends AbstractRESTService implements UsersService {
 
         if (onlyACD) {
             uriGet = URIBuilder.appendQuery(uriGet, "onlyACD");
+        }
+
+        if (onlyWithExtLogin) {
+            uriGet = URIBuilder.appendQuery(uriGet, "onlyWithExtLogin");
         }
         
         HttpRequest request = HttpUtil.GET(uriGet);

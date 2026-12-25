@@ -65,6 +65,11 @@ public enum Cause {
      * The destination cannot be reached.
      */
     DESTINATION_NOT_OBTAINABLE,
+
+    /**
+     * The network cannot be reached.
+     */
+    NETWORK_NOT_OBTAINABLE,
     
     /**
      * The device is in DND stats.

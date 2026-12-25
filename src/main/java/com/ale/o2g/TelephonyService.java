@@ -375,6 +375,59 @@ public interface TelephonyService extends IService {
             String associatedData, String callingNumber);
 
     /**
+     * Initiates a call from the specified device to the specified called number,
+     * with extended options and the possibility to mask the calling identity.
+     * <p>
+     * If the session has been opened for a user, the {@code loginName} parameter is
+     * ignored, but it is mandatory if the session has been opened by an
+     * administrator.
+     * <p>
+     * The {@code secretIdentity} asks the public network to mask the calling identity
+     * of an external call. It is ignored by O2G if there is no {@code callingNumber}.
+     *
+     * @param deviceId            the device phone number from which the call is placed; if the
+     *                            session is opened by a user, this must be one of the user's devices
+     * @param callee              the called phone number
+     * @param autoAnswer          if {@code true}, the callee is called immediately; if {@code false},
+     *                            the user's device is called first before placing the call to the callee
+     * @param inhibitProgressTone {@code true} to inhibit the progress tone on the outbound call
+     * @param correlatorData      correlator data to attach to the call, or {@code null}
+     * @param callingNumber       the calling number to present to the public network
+     * @param secretIdentity      {@code true} to mask the calling identity on the public network
+     * @param loginName           the login name
+     * @return {@code true} in case of success; {@code false} otherwise.
+     * @see #makeCall(String, String, boolean, boolean, CorrelatorData, String, String)
+     */
+    boolean makeCall(String deviceId, String callee, boolean autoAnswer, boolean inhibitProgressTone,
+            CorrelatorData correlatorData, String callingNumber, boolean secretIdentity, String loginName);
+
+    /**
+     * Initiates a call from the specified device to the specified called number,
+     * with extended options and the possibility to mask the calling identity,
+     * for the user who opened the session.
+     * <p>
+     * This method will fail and return {@code false} if it is invoked from a session
+     * opened by an administrator.
+     * <p>
+     * The {@code secretIdentity} asks the public network to mask the calling identity
+     * of an external call. It is ignored by O2G if there is no {@code callingNumber}.
+     *
+     * @param deviceId            the device phone number from which the call is placed; if the
+     *                            session is opened by a user, this must be one of the user's devices
+     * @param callee              the called phone number
+     * @param autoAnswer          if {@code true}, the callee is called immediately; if {@code false},
+     *                            the user's device is called first before placing the call to the callee
+     * @param inhibitProgressTone {@code true} to inhibit the progress tone on the outbound call
+     * @param correlatorData      correlator data to attach to the call, or {@code null}
+     * @param callingNumber       the calling number to present to the public network
+     * @param secretIdentity      {@code true} to mask the calling identity on the public network
+     * @return {@code true} in case of success; {@code false} otherwise.
+     * @see #makeCall(String, String, boolean, boolean, CorrelatorData, String, boolean, String)
+     */
+    boolean makeCall(String deviceId, String callee, boolean autoAnswer, boolean inhibitProgressTone,
+            CorrelatorData correlatorData, String callingNumber, boolean secretIdentity);
+
+    /**
      * Initiates a call from the specified device to a CCD pilot or a RSI point.
      * <p>
      * If the session has been opened for a user, the {@code loginName} parameter is

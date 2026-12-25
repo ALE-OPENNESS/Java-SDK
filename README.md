@@ -398,6 +398,13 @@ session.getTelephonyService().makePilotOrRSIConsultationCall("12000", "60141",
 session.getTelephonyService().makeSupervisorCall("12000", true);
 ```
 
+### Mask the calling identity
+```java
+// The calling identity is only masked if a calling number is given
+session.getTelephonyService().makeCall("12000", "0612345678", true, false,
+    null, "0123456789", true);
+```
+
 ### Put a device in or out of service (O2G 2.8)
 ```java
 session.getTelephonyService().putDeviceOutOfService("12000");
@@ -455,8 +462,9 @@ session.getCallCenterAgentService().setReady();
   `getBehaviorOnConnectFailure` is not called.
 - The deprecated `makeCall` methods with a `String associatedData` now convert the
   text to hexadecimal. Do not convert it yourself, or use a `CorrelatorData`.
-- `TelephonyService` has new methods. This only matters if you implement this
-  interface yourself, for example in your tests.
+- `TelephonyService`, `UsersService` and `CallCenterManagementService` have new
+  methods. This only matters if you implement these interfaces yourself, for example
+  in your tests.
 - `getKey()` is deprecated on the call center real-time events. Use `getNumber()`.
 
 ### From `O2G.connect(Host)`

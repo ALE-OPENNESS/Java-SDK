@@ -40,5 +40,10 @@ public enum IntrusionMode {
     /**
      * The supervisor silently listens to the conversation between the agent and the customer.
      */
-    DISCRETE
+    DISCRETE,
+
+    /**
+     * The supervisor stops the intrusion.
+     */
+    STOP
 }

@@ -28,6 +28,7 @@ import com.ale.o2g.types.ccm.calendar.Calendar;
 import com.ale.o2g.types.ccm.calendar.ExceptionCalendar;
 import com.ale.o2g.types.ccm.calendar.NormalCalendar;
 import com.ale.o2g.types.ccm.calendar.Transition;
+import com.ale.o2g.types.telephony.call.acd.PilotTransferQueryParameters;
 
 /**
  * The {@code CallCenterManagementService} provides operations to configure 
@@ -66,6 +67,19 @@ public interface CallCenterManagementService extends IService {
      * @return the {@link Pilot}, or {@code null} if not found
      */
     Pilot getPilot(int nodeId, String pilotNumber);
+
+    /**
+     * Returns the CCD pilot with the specified directory number, with the possibility to
+     * transfer a call to it according to the specified criteria, such as a call profile.
+     * 
+     * @param nodeId                  the OmniPCX Enterprise node identifier
+     * @param pilotNumber             the pilot directory number
+     * @param pilotTransferQueryParam the transfer criteria
+     * @return the {@link Pilot}, or {@code null} if not found
+     * @see Pilot#isPossibleTransfer()
+     * @see Pilot#isSupervisedTransfer()
+     */
+    Pilot getPilot(int nodeId, String pilotNumber, PilotTransferQueryParameters pilotTransferQueryParam);
 
     /**
      * Returns the calendar associated with the specified CCD pilot.

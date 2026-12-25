@@ -1315,6 +1315,28 @@ class TelephonyRestFullTest extends AbstractRestServiceTest<TelephonyRest> {
 		assertEquals("23000", info.getPilotNumber());
 	}
 
+	// ── secretIdentity
+
+	@Test
+	void testMakeCallWithSecretIdentity() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.makeCall("12000", "0612345678", true, false, null, "0123456789", true, "oxe1000"));
+		assertCalledWith(POST, "/calls?loginName=oxe1000",
+				"{\"deviceId\":\"12000\",\"callee\":\"0612345678\",\"autoAnswer\":true,\"inhibitProgressTone\":false,"
+						+ "\"callingNumber\":\"0123456789\",\"secretIdentity\":true}");
+	}
+
+	@Test
+	void testMakeCallWithoutSecretIdentity() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.makeCall("12000", "0612345678", true, false, null, "0123456789", false));
+		assertCalledWith(POST, "/calls",
+				"{\"deviceId\":\"12000\",\"callee\":\"0612345678\",\"autoAnswer\":true,\"inhibitProgressTone\":false,"
+						+ "\"callingNumber\":\"0123456789\"}");
+	}
+
 	// ── O2G 2.8
 
 	private static final CallProfile PROFILE = new CallProfile(new CallProfile.Skill(101, 3, true));
