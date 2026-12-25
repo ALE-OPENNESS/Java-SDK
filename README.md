@@ -22,7 +22,7 @@ Add the following dependency to your project `pom.xml`:
 <dependency>
   <groupId>io.github.ale-openness.o2g</groupId>
   <artifactId>o2g-sdk</artifactId>
-  <version>3.5.4</version>
+  <version>4.0.0</version>
 </dependency>
 ```
 
@@ -382,6 +382,28 @@ session.listenEvents(subscription);
 session.getCallCenterPilotService().monitorStart("60141");
 ```
 
+### Call a CCD pilot
+```java
+CallProfile profile = new CallProfile(new CallProfile.Skill(101, 3, true));
+
+// Call the pilot with the skills required to handle the call
+session.getTelephonyService().makePilotOrRSICall("12000", "60141", true,
+    new CorrelatorData("customer-42"), profile);
+
+// Consultation call from an agent, with a supervised transfer (O2G 2.8)
+session.getTelephonyService().makePilotOrRSIConsultationCall("12000", "60141",
+    PilotTransferMode.FORCE_SUPERVISED, null, profile);
+
+// Call the supervisor of the agent
+session.getTelephonyService().makeSupervisorCall("12000", true);
+```
+
+### Put a device in or out of service (O2G 2.8)
+```java
+session.getTelephonyService().putDeviceOutOfService("12000");
+session.getTelephonyService().putDeviceInService("12000");
+```
+
 ### Search the directory
 ```java
 Criteria criteria = Criteria.create(
@@ -425,6 +447,19 @@ session.getCallCenterAgentService().setReady();
 ```
 
 ## Migration from previous versions
+
+### From 3.x to 4.0.0
+
+- The connection is no longer retried when the O2G server refuses the login or the
+  password: `openSession` throws an `O2GCredentialsRejectedException`, and
+  `getBehaviorOnConnectFailure` is not called.
+- The deprecated `makeCall` methods with a `String associatedData` now convert the
+  text to hexadecimal. Do not convert it yourself, or use a `CorrelatorData`.
+- `TelephonyService` has new methods. This only matters if you implement this
+  interface yourself, for example in your tests.
+- `getKey()` is deprecated on the call center real-time events. Use `getNumber()`.
+
+### From `O2G.connect(Host)`
 
 If you were using `O2G.connect(Host)` from a previous version, update
 your code as follows:
@@ -487,11 +522,11 @@ Example Logback configuration:
 
 This SDK follows the O2G API version it targets:
 
-- **Major**: O2G API major version (currently 2.7 → SDK 3)
-- **Minor**: O2G API patch version (currently 5 → 5)
+- **Major**: O2G API major version (currently 2.8 → SDK 4)
+- **Minor**: O2G API patch version (currently 0 → 0)
 - **Patch**: SDK release number
 
-For example, `3.5.0` targets O2G API version 2.7.5.
+For example, `4.0.0` targets O2G API version 2.8.
 
 ## License
 

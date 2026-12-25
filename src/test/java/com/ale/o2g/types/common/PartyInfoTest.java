@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import com.ale.o2g.test.AbstractJsonTest;
 import com.ale.o2g.types.common.PartyInfo.Type.MainType;
+import com.ale.o2g.types.common.PartyInfo.Type.TypeOfNumber;
 
 /**
  * 
@@ -67,6 +68,21 @@ class PartyInfoTest extends AbstractJsonTest {
         
         assertEquals(MainType.USER, pi.getType().getMain());
         assertEquals("ALE300", pi.getType().getSubType());
+        assertNull(pi.getType().getTypeOfExternalNumber());
+    }
+
+    @Test
+    void testTypeOfExternalNumber() {
+        for (TypeOfNumber typeOfNumber : TypeOfNumber.values()) {
+            String json = """
+                    { "type": { "main": "EXTERNAL", "typeOfExternalNumber": "%s" } }
+                    """.formatted(typeOfNumber);
+
+            PartyInfo pi = gson.fromJson(json, PartyInfo.class);
+
+            assertEquals(MainType.EXTERNAL, pi.getType().getMain());
+            assertEquals(typeOfNumber, pi.getType().getTypeOfExternalNumber());
+        }
     }
 
     @Test

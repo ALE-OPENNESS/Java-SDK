@@ -124,4 +124,15 @@ public interface CallCenterRealtimeEventListener extends EventListener {
      * @param e the event object containing details about the change
      */
     void onPGOtherRtiChanged(OnPGOtherRtiChangedEvent e);
+
+    /**
+     * Called at the end of each statistics observation period to give the time spent
+     * by an agent in each phone state. Requires O2G 2.8 or later.
+     * <p>
+     * The default implementation does nothing.
+     *
+     * @param e the event object containing the phone state distribution
+     */
+    default void onAgentPOSRtiChanged(OnAgentPOSRtiChangedEvent e) {
+    }
 }

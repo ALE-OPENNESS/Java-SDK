@@ -59,6 +59,9 @@ public class PbxStatus {
     private CTILinkState ctiLinkState;
     private boolean secured;
     private int monitoredUserNumber;
+    private boolean ctiSecuredLink;
+    private boolean afeConnectionStatus;
+    private boolean afeRTIStatus;
 
     /**
      * Returns the name of the OmniPCX Enterprise.
@@ -153,6 +156,36 @@ public class PbxStatus {
      */
     public final int getMonitoredUserNumber() {
         return monitoredUserNumber;
+    }
+
+    /**
+     * Returns whether the CSTA link between the O2G server and this OmniPCX
+     * Enterprise node is secured with TLS. Requires O2G 2.8 or later.
+     * 
+     * @return {@code true} if the CSTA link is secured; {@code false} otherwise.
+     */
+    public final boolean isCtiSecuredLink() {
+        return ctiSecuredLink;
+    }
+
+    /**
+     * Returns the status of the AFE connection of this OmniPCX Enterprise node.
+     * Requires O2G 2.8 or later.
+     * 
+     * @return {@code true} if the AFE is connected; {@code false} otherwise.
+     */
+    public final boolean getAfeConnectionStatus() {
+        return afeConnectionStatus;
+    }
+
+    /**
+     * Returns whether the AFE real-time information (RTI) is started on this OmniPCX
+     * Enterprise node. Requires O2G 2.8 or later.
+     * 
+     * @return {@code true} if the AFE RTI is started; {@code false} otherwise.
+     */
+    public final boolean getAfeRTIStatus() {
+        return afeRTIStatus;
     }
 
     protected PbxStatus() {

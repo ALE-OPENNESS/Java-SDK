@@ -171,7 +171,7 @@ public class OnQueueRtiChangedEvent extends O2GEvent {
      * 
      * @return the unique key identifier for the queue
      * @deprecated This internal key is not part of the O2G API. Use {@code getNumber()} to
-     *             identify the object. This method will be removed in version 4.0.
+     *             identify the object.
      */
     @Deprecated
     public final int getKey() {

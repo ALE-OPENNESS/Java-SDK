@@ -55,7 +55,10 @@ public class PbxStatusTest extends AbstractJsonTest {
                     "ctiLinkState": "CONNECTED_MAIN", 
                     "secured": true,
                     "monitoredUserNumber": 20,
-                    "lmsConnectionStatus": true
+                    "lmsConnectionStatus": true,
+                    "ctiSecuredLink": true,
+                    "afeConnectionStatus": true,
+                    "afeRTIStatus": true
                 }
                 """;
 
@@ -71,6 +74,9 @@ public class PbxStatusTest extends AbstractJsonTest {
         assertTrue(status.isSecured());
         assertEquals(CTILinkState.CONNECTED_MAIN, status.getCtiLinkState());
         assertEquals(20, status.getMonitoredUserNumber());
+        assertTrue(status.isCtiSecuredLink());
+        assertTrue(status.getAfeConnectionStatus());
+        assertTrue(status.getAfeRTIStatus());
     }
 
     @Test
@@ -90,5 +96,8 @@ public class PbxStatusTest extends AbstractJsonTest {
         assertFalse(status.isSecured());
         assertNull(status.getCtiLinkState());
         assertEquals(0, status.getMonitoredUserNumber());
+        assertFalse(status.isCtiSecuredLink());
+        assertFalse(status.getAfeConnectionStatus());
+        assertFalse(status.getAfeRTIStatus());
     }
 }

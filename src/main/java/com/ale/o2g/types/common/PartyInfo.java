@@ -61,7 +61,20 @@ public class PartyInfo {
             UNKNOWN
         }
 
+        /**
+         * {@code TypeOfNumber} indicates how an external phone number is formatted.
+         */
+        public static enum TypeOfNumber {
+
+            /** National number, without the international prefix and the country code. */
+            NATIONAL,
+
+            /** International number, including the country code. */
+            INTERNATIONAL
+        }
+
         private MainType main;
+        private TypeOfNumber typeOfExternalNumber;
         private String subType;
 
         /**
@@ -80,6 +93,17 @@ public class PartyInfo {
          */
         public final String getSubType() {
             return subType;
+        }
+
+        /**
+         * Returns whether the number of an external participant is a national or an
+         * international number. Requires O2G 2.8 or later.
+         *
+         * @return the {@link TypeOfNumber type of number}, or {@code null} if the
+         *         participant is not external or if the O2G server does not provide it
+         */
+        public final TypeOfNumber getTypeOfExternalNumber() {
+            return typeOfExternalNumber;
         }
 
         protected Type() {

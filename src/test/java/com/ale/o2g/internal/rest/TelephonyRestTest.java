@@ -36,7 +36,9 @@ import com.ale.o2g.types.telephony.TelephonicState;
 import com.ale.o2g.types.telephony.call.CorrelatorData;
 import com.ale.o2g.types.telephony.call.Leg;
 import com.ale.o2g.types.telephony.call.Participant;
+import com.ale.o2g.types.telephony.call.acd.CallProfile;
 import com.ale.o2g.types.telephony.call.acd.PilotInfo;
+import com.ale.o2g.types.telephony.call.acd.PilotTransferMode;
 import com.ale.o2g.types.telephony.call.acd.PilotTransferQueryParameters;
 import com.ale.o2g.types.telephony.device.DeviceState;
 
@@ -1311,5 +1313,112 @@ class TelephonyRestFullTest extends AbstractRestServiceTest<TelephonyRest> {
 
 		assertCalledWith(POST, "/pilots/1/23000/transferInfo?loginName=oxe1000", "{\"agentNumber\":\"1200\"}");
 		assertEquals("23000", info.getPilotNumber());
+	}
+
+	// ── O2G 2.8
+
+	private static final CallProfile PROFILE = new CallProfile(new CallProfile.Skill(101, 3, true));
+	private static final String SKILLS = "\"skills\":{\"skills\":[{\"skillNumber\":101,\"expertEvalLevel\":3,\"acrStatus\":true}]}";
+
+	@Test
+	void testPutDeviceInService() throws Exception {
+		defineResponse(204, "");
+
+		assertTrue(service.putDeviceInService("12000"));
+		assertCalledWith(POST, "/devices/12000/putInService");
+	}
+
+	@Test
+	void testPutDeviceOutOfService() throws Exception {
+		defineResponse(204, "");
+
+		assertTrue(service.putDeviceOutOfService("12000"));
+		assertCalledWith(POST, "/devices/12000/putOutOfService");
+	}
+
+	@Test
+	void testMakePilotOrRSICall() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.makePilotOrRSICall("12000", "60141", false, new CorrelatorData("abc"), PROFILE, "oxe1000"));
+		assertCalledWith(POST, "/calls?loginName=oxe1000",
+				"{\"deviceId\":\"12000\",\"callee\":\"60141\",\"autoAnswer\":false,\"hexaBinaryAssociatedData\":\"616263\",\"acdCall\":{"
+						+ SKILLS + "}}");
+	}
+
+	@Test
+	void testMakePilotOrRSICallMin() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.makePilotOrRSICall("12000", "60141", true, null, null));
+		assertCalledWith(POST, "/calls", "{\"deviceId\":\"12000\",\"callee\":\"60141\",\"autoAnswer\":true}");
+	}
+
+	@Test
+	void testMakePilotOrRSIConsultationCallSupervised() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.makePilotOrRSIConsultationCall("12000", "60141", PilotTransferMode.FORCE_SUPERVISED,
+				new CorrelatorData("abc"), PROFILE, "oxe1000"));
+		assertCalledWith(POST, "/calls?loginName=oxe1000",
+				"{\"deviceId\":\"12000\",\"callee\":\"60141\",\"hexaBinaryAssociatedData\":\"616263\",\"acdCall\":{\"supervisedTransfer\":true,"
+						+ SKILLS + "}}");
+	}
+
+	@Test
+	void testMakePilotOrRSIConsultationCallNotSupervised() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.makePilotOrRSIConsultationCall("12000", "60141", PilotTransferMode.FORCE_NOT_SUPERVISED, null, null));
+		assertCalledWith(POST, "/calls",
+				"{\"deviceId\":\"12000\",\"callee\":\"60141\",\"acdCall\":{\"supervisedTransfer\":false}}");
+	}
+
+	@Test
+	void testMakePilotOrRSIConsultationCallNotForced() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.makePilotOrRSIConsultationCall("12000", "60141", PilotTransferMode.NOT_FORCED, null, null));
+		assertCalledWith(POST, "/calls", "{\"deviceId\":\"12000\",\"callee\":\"60141\"}");
+	}
+
+	@Test
+	void testMakeSupervisorCall() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.makeSupervisorCall("12000", true, "oxe1000"));
+		assertCalledWith(POST, "/calls?loginName=oxe1000",
+				"{\"deviceId\":\"12000\",\"autoAnswer\":true,\"acdCall\":{\"callToSupervisor\":true}}");
+	}
+
+	@Test
+	void testMakeSupervisorCallWithoutLoginName() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.makeSupervisorCall("12000", false));
+		assertCalledWith(POST, "/calls",
+				"{\"deviceId\":\"12000\",\"autoAnswer\":false,\"acdCall\":{\"callToSupervisor\":true}}");
+	}
+
+	@Test
+	void testAttachDataWithCallProfile() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.attachData("abcdef1234", "12000", new CorrelatorData("abc"), PROFILE));
+		assertCalledWith(POST, "/calls/abcdef1234/attachdata",
+				"{\"deviceId\":\"12000\",\"hexaBinaryAssociatedData\":\"616263\"," + SKILLS + "}");
+	}
+
+	@Test
+	void testAttachCallProfileOnly() throws Exception {
+		defineResponse(200, "");
+
+		assertTrue(service.attachData("abcdef1234", "12000", null, PROFILE));
+		assertCalledWith(POST, "/calls/abcdef1234/attachdata", "{\"deviceId\":\"12000\"," + SKILLS + "}");
+	}
+
+	@Test
+	void testAttachNothing() {
+		assertThrows(IllegalArgumentException.class, () -> service.attachData("abcdef1234", "12000", null, null));
 	}
 }

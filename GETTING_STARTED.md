@@ -129,7 +129,7 @@ the `<dependencies>` section:
 <dependency>
     <groupId>io.github.ale-openness.o2g</groupId>
     <artifactId>o2g-sdk</artifactId>
-    <version>3.5.0</version>
+    <version>4.0.0</version>
 </dependency>
 ```
 
@@ -142,7 +142,7 @@ Your `pom.xml` should look like this:
         <dependency>
             <groupId>io.github.ale-openness.o2g</groupId>
             <artifactId>o2g-sdk</artifactId>
-            <version>3.5.0</version>
+            <version>4.0.0</version>
         </dependency>
     </dependencies>
     ...
@@ -162,7 +162,7 @@ block:
 
 ```groovy
 dependencies {
-    implementation 'io.github.ale-openness.o2g:o2g-sdk:3.5.0'
+    implementation 'io.github.ale-openness.o2g:o2g-sdk:4.0.0'
 }
 ```
 

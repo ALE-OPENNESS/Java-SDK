@@ -47,6 +47,7 @@ import com.ale.o2g.types.telephony.call.Leg;
 import com.ale.o2g.types.telephony.call.Participant;
 import com.ale.o2g.types.telephony.call.acd.CallProfile;
 import com.ale.o2g.types.telephony.call.acd.PilotInfo;
+import com.ale.o2g.types.telephony.call.acd.PilotTransferMode;
 import com.ale.o2g.types.telephony.call.acd.PilotTransferQueryParameters;
 import com.ale.o2g.types.telephony.device.DeviceState;
 
@@ -80,12 +81,15 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
         private String associatedData;
         @SuppressWarnings("unused")
         private String hexaBinaryAssociatedData;
+        @SuppressWarnings("unused")
+        private ACRSkills skills;
 
-        public SendAssociatedDataRequest(String deviceId, CorrelatorData correlatorData) {
+        public SendAssociatedDataRequest(String deviceId, CorrelatorData correlatorData, CallProfile callProfile) {
             this.deviceId = deviceId;
             this.associatedData = null;
+            this.skills = toSkills(callProfile);
 
-            byte[] byteValue = correlatorData.asByteArray();
+            byte[] byteValue = (correlatorData == null) ? null : correlatorData.asByteArray();
             if (byteValue == null) {
                 this.hexaBinaryAssociatedData = null;
             } else {
@@ -111,8 +115,15 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
     private static record MiniMessageRequest(String recipient, String message) {}
     private static record CallbackRequest(String callee) {}
     private static record ACRSkills(Collection<CallProfile.Skill> skills) {}
+    private static record AcdCallParam(Boolean supervisedTransfer, ACRSkills skills, Boolean callToSupervisor) {}
+    private static record MakeAcdCallRequest(String deviceId, String callee, Boolean autoAnswer,
+            String hexaBinaryAssociatedData, AcdCallParam acdCall) {}
     private static record PilotQueryParam(String agentNumber, ACRSkills skills, Boolean priorityTransfer,
             Boolean supervisedTransfer) {}
+
+    private static ACRSkills toSkills(CallProfile callProfile) {
+        return (callProfile == null) ? null : new ACRSkills(callProfile.getSkills());
+    }
 
     public TelephonyRest(HttpClientWrapper httpClient, URI uri) {
         super(httpClient, uri);
@@ -438,14 +449,25 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
 
     @Override
     public boolean attachData(String callRef, String deviceId, CorrelatorData correlatorData) {
+        return this.attachData(callRef, deviceId, correlatorData, null);
+    }
+
+    @Override
+    public boolean attachData(String callRef, String deviceId, CorrelatorData correlatorData, CallProfile callProfile) {
         if (logger.isDebugEnabled()) {
-            logger.debug("attachData() called with: callRef={}, deviceId={}, correlatorData={}", callRef, deviceId, correlatorData);
+            logger.debug("attachData() called with: callRef={}, deviceId={}, correlatorData={}, callProfile={}",
+                    callRef, deviceId, correlatorData, callProfile);
+        }
+
+        // The correlator data are only optional with a call profile
+        if (callProfile == null) {
+            AssertUtil.requireNotNull(correlatorData, "correlatorData");
         }
 
         URI uriPost = URIBuilder.appendPath(uri, "calls", AssertUtil.requireNotEmpty(callRef, "callRef"), "attachdata");
 
         String json = gson.toJson(
-                new SendAssociatedDataRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"), correlatorData));
+                new SendAssociatedDataRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"), correlatorData, callProfile));
         
     	if (logger.isDebugEnabled()) {
     		logger.debug("Request=: {}", json);
@@ -1733,5 +1755,120 @@ public class TelephonyRest extends AbstractRESTService implements TelephonyServi
         HttpRequest request = HttpUtil.POST(uriPost, json);
         CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
         return getResult(response, PilotInfo.class);
+    }
+
+    private boolean makeAcdCall(MakeAcdCallRequest acdCallRequest, String loginName) {
+
+        URI uriPost = URIBuilder.appendPath(uri, "calls");
+        if (loginName != null) {
+            uriPost = URIBuilder.appendQuery(uriPost, "loginName", loginName);
+        }
+
+        String json = gson.toJson(acdCallRequest);
+        if (logger.isDebugEnabled()) {
+            logger.debug("Request=: {}", json);
+        }
+
+        HttpRequest request = HttpUtil.POST(uriPost, json);
+        CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
+        return isSucceeded(response);
+    }
+
+    private boolean makePilotCall(String deviceId, String pilot, Boolean autoAnswer, Boolean supervisedTransfer,
+            CorrelatorData correlatorData, CallProfile callProfile, String loginName) {
+
+        String hexaBinaryAssociatedData = null;
+        if (correlatorData != null) {
+            hexaBinaryAssociatedData = HexaString.toHexaString(correlatorData.asByteArray());
+        }
+
+        AcdCallParam acdCall = null;
+        if ((supervisedTransfer != null) || (callProfile != null)) {
+            acdCall = new AcdCallParam(supervisedTransfer, toSkills(callProfile), null);
+        }
+
+        return makeAcdCall(new MakeAcdCallRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"),
+                AssertUtil.requireNotEmpty(pilot, "pilot"), autoAnswer, hexaBinaryAssociatedData, acdCall), loginName);
+    }
+
+    @Override
+    public boolean makePilotOrRSICall(String deviceId, String pilot, boolean autoAnswer, CorrelatorData correlatorData,
+            CallProfile callProfile, String loginName) {
+        if (logger.isDebugEnabled()) {
+            logger.debug("makePilotOrRSICall() called with: deviceId={}, pilot={}, autoAnswer={}, correlatorData={}, callProfile={}, loginName={}",
+                    deviceId, pilot, autoAnswer, correlatorData, callProfile, loginName);
+        }
+
+        return makePilotCall(deviceId, pilot, autoAnswer, null, correlatorData, callProfile, loginName);
+    }
+
+    @Override
+    public boolean makePilotOrRSICall(String deviceId, String pilot, boolean autoAnswer, CorrelatorData correlatorData,
+            CallProfile callProfile) {
+        return this.makePilotOrRSICall(deviceId, pilot, autoAnswer, correlatorData, callProfile, null);
+    }
+
+    @Override
+    public boolean makePilotOrRSIConsultationCall(String deviceId, String pilot, PilotTransferMode pilotTransferMode,
+            CorrelatorData correlatorData, CallProfile callProfile, String loginName) {
+        if (logger.isDebugEnabled()) {
+            logger.debug("makePilotOrRSIConsultationCall() called with: deviceId={}, pilot={}, pilotTransferMode={}, correlatorData={}, callProfile={}, loginName={}",
+                    deviceId, pilot, pilotTransferMode, correlatorData, callProfile, loginName);
+        }
+
+        // Not sent when it is not forced: the configuration of the pilot applies
+        Boolean supervisedTransfer = null;
+        if (pilotTransferMode == PilotTransferMode.FORCE_SUPERVISED) {
+            supervisedTransfer = true;
+        }
+        else if (pilotTransferMode == PilotTransferMode.FORCE_NOT_SUPERVISED) {
+            supervisedTransfer = false;
+        }
+
+        return makePilotCall(deviceId, pilot, null, supervisedTransfer, correlatorData, callProfile, loginName);
+    }
+
+    @Override
+    public boolean makePilotOrRSIConsultationCall(String deviceId, String pilot, PilotTransferMode pilotTransferMode,
+            CorrelatorData correlatorData, CallProfile callProfile) {
+        return this.makePilotOrRSIConsultationCall(deviceId, pilot, pilotTransferMode, correlatorData, callProfile, null);
+    }
+
+    @Override
+    public boolean makeSupervisorCall(String deviceId, boolean autoAnswer, String loginName) {
+        if (logger.isDebugEnabled()) {
+            logger.debug("makeSupervisorCall() called with: deviceId={}, autoAnswer={}, loginName={}",
+                    deviceId, autoAnswer, loginName);
+        }
+
+        return makeAcdCall(new MakeAcdCallRequest(AssertUtil.requireNotEmpty(deviceId, "deviceId"), null, autoAnswer,
+                null, new AcdCallParam(null, null, true)), loginName);
+    }
+
+    @Override
+    public boolean makeSupervisorCall(String deviceId, boolean autoAnswer) {
+        return this.makeSupervisorCall(deviceId, autoAnswer, null);
+    }
+
+    private boolean changeDeviceService(String deviceId, String action) {
+        if (logger.isDebugEnabled()) {
+            logger.debug("{}() called with: deviceId={}", action, deviceId);
+        }
+
+        URI uriPost = URIBuilder.appendPath(uri, "devices", AssertUtil.requireNotEmpty(deviceId, "deviceId"), action);
+
+        HttpRequest request = HttpUtil.POST(uriPost);
+        CompletableFuture<HttpResponse<String>> response = httpClient.sendAsync(request, BodyHandlers.ofString());
+        return isSucceeded(response);
+    }
+
+    @Override
+    public boolean putDeviceInService(String deviceId) {
+        return changeDeviceService(deviceId, "putInService");
+    }
+
+    @Override
+    public boolean putDeviceOutOfService(String deviceId) {
+        return changeDeviceService(deviceId, "putOutOfService");
     }
 }

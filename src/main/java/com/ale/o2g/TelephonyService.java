@@ -31,7 +31,9 @@ import com.ale.o2g.types.telephony.TelephonicState;
 import com.ale.o2g.types.telephony.call.CorrelatorData;
 import com.ale.o2g.types.telephony.call.Leg;
 import com.ale.o2g.types.telephony.call.Participant;
+import com.ale.o2g.types.telephony.call.acd.CallProfile;
 import com.ale.o2g.types.telephony.call.acd.PilotInfo;
+import com.ale.o2g.types.telephony.call.acd.PilotTransferMode;
 import com.ale.o2g.types.telephony.call.acd.PilotTransferQueryParameters;
 import com.ale.o2g.types.telephony.device.DeviceState;
 
@@ -196,6 +198,24 @@ public interface TelephonyService extends IService {
     boolean attachData(String callRef, String deviceId, CorrelatorData correlatorData);
 
     /**
+     * Attaches the specified correlator data and call profile to the specified call.
+     * <p>
+     * The call profile gives the skills used by the <em>Advanced Call Routing</em>
+     * strategy. It requires O2G 2.8 or later.
+     *
+     * @param callRef        the call reference
+     * @param deviceId       the device phone number for which the operation is invoked;
+     *                       if the session is opened by a user, this must be one of the
+     *                       user's devices
+     * @param correlatorData the correlator data to attach; can be {@code null} if a call
+     *                       profile is given
+     * @param callProfile    the call profile to attach, or {@code null}
+     * @return {@code true} in case of success; {@code false} otherwise.
+     * @see #attachData(String, String, CorrelatorData)
+     */
+    boolean attachData(String callRef, String deviceId, CorrelatorData correlatorData, CallProfile callProfile);
+
+    /**
      * Initiates a call from the specified device to the specified called number for
      * the specified user.
      * <p>
@@ -353,6 +373,131 @@ public interface TelephonyService extends IService {
 	@Deprecated
     boolean makeCall(String deviceId, String callee, boolean autoAnswer, boolean inhibitProgressTone,
             String associatedData, String callingNumber);
+
+    /**
+     * Initiates a call from the specified device to a CCD pilot or a RSI point.
+     * <p>
+     * If the session has been opened for a user, the {@code loginName} parameter is
+     * ignored, but it is mandatory if the session has been opened by an
+     * administrator.
+     *
+     * @param deviceId       the device phone number from which the call is placed; if the
+     *                       session is opened by a user, this must be one of the user's devices
+     * @param pilot          the called CCD pilot or RSI point number
+     * @param autoAnswer     if {@code true}, the callee is called immediately; if {@code false},
+     *                       the user's device is called first before placing the call
+     * @param correlatorData the correlator data to attach to the call, or {@code null}
+     * @param callProfile    the skills required to handle the call, or {@code null}; it is
+     *                       mandatory if the <em>Advanced Call Routing</em> strategy is
+     *                       configured
+     * @param loginName      the login name
+     * @return {@code true} in case of success; {@code false} otherwise.
+     */
+    boolean makePilotOrRSICall(String deviceId, String pilot, boolean autoAnswer, CorrelatorData correlatorData,
+            CallProfile callProfile, String loginName);
+
+    /**
+     * Initiates a call from the specified device to a CCD pilot or a RSI point.
+     * <p>
+     * This method will fail and return {@code false} if it is invoked from a session
+     * opened by an administrator.
+     *
+     * @param deviceId       the device phone number from which the call is placed; if the
+     *                       session is opened by a user, this must be one of the user's devices
+     * @param pilot          the called CCD pilot or RSI point number
+     * @param autoAnswer     if {@code true}, the callee is called immediately; if {@code false},
+     *                       the user's device is called first before placing the call
+     * @param correlatorData the correlator data to attach to the call, or {@code null}
+     * @param callProfile    the skills required to handle the call, or {@code null}; it is
+     *                       mandatory if the <em>Advanced Call Routing</em> strategy is
+     *                       configured
+     * @return {@code true} in case of success; {@code false} otherwise.
+     * @see #makePilotOrRSICall(String, String, boolean, CorrelatorData, CallProfile, String)
+     */
+    boolean makePilotOrRSICall(String deviceId, String pilot, boolean autoAnswer, CorrelatorData correlatorData,
+            CallProfile callProfile);
+
+    /**
+     * Initiates a consultation call from a CCD agent to a CCD pilot or a RSI point,
+     * with the choice of the transfer mode.
+     * <p>
+     * The choice of the transfer mode requires O2G 2.8 or later.
+     * <p>
+     * If the session has been opened for a user, the {@code loginName} parameter is
+     * ignored, but it is mandatory if the session has been opened by an
+     * administrator.
+     *
+     * @param deviceId       the device phone number from which the call is placed; if the
+     *                       session is opened by a user, this must be one of the user's devices
+     * @param pilot          the called CCD pilot or RSI point number
+     * @param pilotTransferMode how the CCD pilot or the RSI point handles the call
+     *                       distribution; {@code null} is the same as
+     *                       {@link PilotTransferMode#NOT_FORCED}
+     * @param correlatorData the correlator data to attach to the call, or {@code null}
+     * @param callProfile    the skills required to handle the call, or {@code null}; it is
+     *                       mandatory if the <em>Advanced Call Routing</em> strategy is
+     *                       configured
+     * @param loginName      the login name
+     * @return {@code true} in case of success; {@code false} otherwise.
+     */
+    boolean makePilotOrRSIConsultationCall(String deviceId, String pilot, PilotTransferMode pilotTransferMode,
+            CorrelatorData correlatorData, CallProfile callProfile, String loginName);
+
+    /**
+     * Initiates a consultation call from a CCD agent to a CCD pilot or a RSI point,
+     * with the choice of the transfer mode.
+     * <p>
+     * The choice of the transfer mode requires O2G 2.8 or later.
+     * <p>
+     * This method will fail and return {@code false} if it is invoked from a session
+     * opened by an administrator.
+     *
+     * @param deviceId       the device phone number from which the call is placed; if the
+     *                       session is opened by a user, this must be one of the user's devices
+     * @param pilot          the called CCD pilot or RSI point number
+     * @param pilotTransferMode how the CCD pilot or the RSI point handles the call
+     *                       distribution; {@code null} is the same as
+     *                       {@link PilotTransferMode#NOT_FORCED}
+     * @param correlatorData the correlator data to attach to the call, or {@code null}
+     * @param callProfile    the skills required to handle the call, or {@code null}; it is
+     *                       mandatory if the <em>Advanced Call Routing</em> strategy is
+     *                       configured
+     * @return {@code true} in case of success; {@code false} otherwise.
+     * @see #makePilotOrRSIConsultationCall(String, String, PilotTransferMode, CorrelatorData, CallProfile, String)
+     */
+    boolean makePilotOrRSIConsultationCall(String deviceId, String pilot, PilotTransferMode pilotTransferMode,
+            CorrelatorData correlatorData, CallProfile callProfile);
+
+    /**
+     * Initiates a call from a CCD agent to its supervisor.
+     * <p>
+     * If the session has been opened for a user, the {@code loginName} parameter is
+     * ignored, but it is mandatory if the session has been opened by an
+     * administrator.
+     *
+     * @param deviceId       the device phone number from which the call is placed; if the
+     *                       session is opened by a user, this must be one of the user's devices
+     * @param autoAnswer     if {@code true}, the supervisor is called immediately; if {@code false},
+     *                       the user's device is called first before placing the call
+     * @param loginName      the login name
+     * @return {@code true} in case of success; {@code false} otherwise.
+     */
+    boolean makeSupervisorCall(String deviceId, boolean autoAnswer, String loginName);
+
+    /**
+     * Initiates a call from a CCD agent to its supervisor.
+     * <p>
+     * This method will fail and return {@code false} if it is invoked from a session
+     * opened by an administrator.
+     *
+     * @param deviceId       the device phone number from which the call is placed; if the
+     *                       session is opened by a user, this must be one of the user's devices
+     * @param autoAnswer     if {@code true}, the supervisor is called immediately; if {@code false},
+     *                       the user's device is called first before placing the call
+     * @return {@code true} in case of success; {@code false} otherwise.
+     * @see #makeSupervisorCall(String, boolean, String)
+     */
+    boolean makeSupervisorCall(String deviceId, boolean autoAnswer);
 
     /**
      * Initiates a private call to the specified callee, identified by a PIN code.
@@ -1801,4 +1946,32 @@ public interface TelephonyService extends IService {
      * @see #requestSnapshot(String)
      */
     boolean requestSnapshot();
+
+    /**
+     * Puts the specified device in service.
+     * <p>
+     * The change of state is notified by the
+     * {@link com.ale.o2g.events.telephony.OnDeviceStateModifiedEvent OnDeviceStateModifiedEvent}
+     * and {@link com.ale.o2g.events.telephony.OnUserStateModifiedEvent OnUserStateModifiedEvent}
+     * events. Requires O2G 2.8 or later.
+     *
+     * @param deviceId the device phone number
+     * @return {@code true} in case of success; {@code false} otherwise.
+     * @see #putDeviceOutOfService(String)
+     */
+    boolean putDeviceInService(String deviceId);
+
+    /**
+     * Puts the specified device out of service.
+     * <p>
+     * The change of state is notified by the
+     * {@link com.ale.o2g.events.telephony.OnDeviceStateModifiedEvent OnDeviceStateModifiedEvent}
+     * and {@link com.ale.o2g.events.telephony.OnUserStateModifiedEvent OnUserStateModifiedEvent}
+     * events. Requires O2G 2.8 or later.
+     *
+     * @param deviceId the device phone number
+     * @return {@code true} in case of success; {@code false} otherwise.
+     * @see #putDeviceInService(String)
+     */
+    boolean putDeviceOutOfService(String deviceId);
 }
