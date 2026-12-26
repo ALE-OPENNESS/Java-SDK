@@ -173,7 +173,7 @@ public abstract class StatisticsRow<E extends Enum<E>> {
         
 
         /**
-         * Returns the value as an {@link boolean}, performing conversion if possible.
+         * Returns the value as a {@code boolean}, performing conversion if possible.
          *
          * @return the boolean value, or {@code false} if the underlying value is {@code null}
          * @throws IllegalStateException if the value cannot be converted to {@code boolean}
